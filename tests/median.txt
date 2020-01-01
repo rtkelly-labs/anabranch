@@ -1,1 +1,2 @@
 the median of 1 2 9 is 2
+the mode of 1 2 2 is 2
