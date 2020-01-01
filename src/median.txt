@@ -1,2 +1,3 @@
 median: the middle number
 mode: the most frequent number
+median: of an even count, the lower middle
