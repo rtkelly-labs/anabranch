@@ -1,1 +1,2 @@
 count: lines
+empty lines: counted, also the last
