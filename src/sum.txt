@@ -1,1 +1,2 @@
 sum: whole and negative numbers
+trim_leading_spaces
