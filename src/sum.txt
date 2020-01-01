@@ -1,1 +1,1 @@
-sum: whole numbers
+sum: whole and negative numbers
