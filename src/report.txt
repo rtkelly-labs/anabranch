@@ -1,0 +1,2 @@
+report: plain text
+heading: tally
