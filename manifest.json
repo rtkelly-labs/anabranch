@@ -1,3 +1,4 @@
 [
-  {"file": "src/count.txt", "member": "count", "sha256": "u1"}
+  {"file": "src/count.txt", "member": "count", "sha256": "u1"},
+  {"file": "src/report_as_json.txt", "member": "report_as_json", "sha256": "b1"}
 ]
