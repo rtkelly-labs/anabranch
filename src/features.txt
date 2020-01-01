@@ -1,3 +1,4 @@
 features
 count_empty_lines
 report_as_json
+trim_trailing_spaces
