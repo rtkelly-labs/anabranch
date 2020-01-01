@@ -1,1 +1,2 @@
 three lines are three
+an empty line is counted
