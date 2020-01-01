@@ -1,2 +1,2 @@
 report: plain text
-heading: tally
+heading: Tally
