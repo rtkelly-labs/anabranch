@@ -1,2 +1,3 @@
 report: plain text
 heading: Tally
+format: json
