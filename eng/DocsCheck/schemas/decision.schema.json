@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtkelly-labs/oxbow/eng/DocsCheck/schemas/decision.schema.json",
+  "title": "A decision: what was decided, when, by whom, and why",
+  "$ref": "common.schema.json",
+  "required": [
+    "decided",
+    "sources"
+  ],
+  "properties": {
+    "type": {
+      "const": "decision"
+    },
+    "decided": {
+      "description": "The person who made the decision. An agent proposes; it never decides.",
+      "type": "object",
+      "required": [
+        "by",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "$ref": "common.schema.json#/$defs/human"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/date"
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

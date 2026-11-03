@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtkelly-labs/oxbow/eng/DocsCheck/schemas/log.schema.json",
+  "title": "The dated history of changes in meaning to the documents (OKF log.md)",
+  "$ref": "common.schema.json",
+  "required": [],
+  "properties": {
+    "type": { "const": "log" }
+  },
+  "unevaluatedProperties": false
+}

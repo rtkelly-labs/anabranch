@@ -7,6 +7,9 @@ tags: [oxbow, conduct]
 sources:
   - resource: https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
     title: Contributor Covenant 2.1
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
 ---
 
 # Contributor Covenant Code of Conduct

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtkelly-labs/oxbow/eng/DocsCheck/schemas/policy.schema.json",
+  "title": "A policy: contributing, AI, conduct, security",
+  "$ref": "common.schema.json",
+  "required": [],
+  "properties": {
+    "type": { "const": "policy" }
+  },
+  "unevaluatedProperties": false
+}

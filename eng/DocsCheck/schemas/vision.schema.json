@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtkelly-labs/oxbow/eng/DocsCheck/schemas/vision.schema.json",
+  "title": "The vision",
+  "$ref": "common.schema.json",
+  "required": ["sources"],
+  "properties": {
+    "type": { "const": "vision" }
+  },
+  "unevaluatedProperties": false
+}

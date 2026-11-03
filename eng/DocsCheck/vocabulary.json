@@ -1,0 +1,19 @@
+{
+  "$comment": "The controlled list of document types and tags. Each type has a schema in schemas/<type>.schema.json. Add a tag here before using it.",
+  "types": {
+    "decision": "One decision, in docs/decisions/NNNN-<title>.md",
+    "design": "A design document, in docs/design/",
+    "guide": "How to contribute",
+    "index": "A directory listing (OKF index.md)",
+    "log": "The dated history of the documents (OKF log.md)",
+    "policy": "The AI policy, code of conduct and security policy",
+    "roadmap": "The roadmap",
+    "vision": "The vision"
+  },
+  "tags": [
+    "agents", "ai", "changes", "ci", "cli", "conduct", "configuration", "conflicts", "contributing", "decision",
+    "frontmatter", "git", "github-actions", "history", "identity", "index", "json", "layering", "lifecycle", "log",
+    "ordering", "oxbow", "packaging", "packs", "policy", "rebaseline", "recipes", "refs", "roadmap", "security",
+    "strategies", "toml", "upstream", "vision", "waves"
+  ]
+}
