@@ -14,7 +14,7 @@ no code yet. Start at [docs/index.md](docs/index.md).
   agree. A later decision that changes one says which.
 - **Design** is in `docs/design/`; the vision and roadmap are at the top of `docs/`.
 - **`docs/log.md`** gets a dated line for every change in meaning to the documents.
-- Root keeps only `README.md`, `LICENSE`, this file and `CLAUDE.md`. Community files (contributing, AI policy,
+- Root keeps only `README.md`, `LICENSE` and this file. Community files (contributing, AI policy,
   code of conduct, security) are in `docs/`, where GitHub also finds them.
 
 ## Rules
