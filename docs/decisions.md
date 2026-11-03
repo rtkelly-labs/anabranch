@@ -99,3 +99,12 @@ on its own.
 
 Why: native AOT (decision 1) rules out reflection-based binding, and owning the library costs little next to
 the source generators already being built for Parquet and Arrow. JSON with comments was the fallback.
+
+## 12. First milestone: Lake.Parquet runs on Oxbow (3 November 2026)
+
+Extract `Lake.Stack` into Oxbow, then add waves, then `oxbow serve`, with Lake.Parquet as the first fork; done
+when it rebaselines and releases with `oxbow` alone and `eng/lake/Lake.Stack` is deleted. See
+[roadmap.md](roadmap.md).
+
+Why: the tool already works and is tested against a real stack of 90 changes; starting again on a toy fork
+would throw that away.

@@ -1,8 +1,17 @@
 # Oxbow: Vision
 
-> Draft, being written through a grilling session. Each section is filled in once its questions are settled.
+> Draft. The specifics are in [changes.md](changes.md), [waves.md](waves.md), [recipes.md](recipes.md),
+> [refs.md](refs.md), [configuration.md](configuration.md) and [decisions.md](decisions.md).
 
 ## The problem
+
+You depend on an open-source project, and you need changes it has not made yet: fixes, features, a faster path.
+So you fork it. From then on, every upstream release has to be carried forward under your changes, and every
+change you hope to send upstream has to stay small and independent enough to send. Done by hand this decays:
+changes pile up in the order they were written, merges tangle upstream's history with yours, fixes come to lean
+on features, mechanical edits such as formatting and renames conflict at every update, and nobody can say which
+version of a change shipped in which release. The fork stops following upstream, or stops being able to give
+anything back.
 
 ## What Oxbow is
 
@@ -10,9 +19,13 @@
   changes are always exactly the commits between upstream and the stack's head, one commit per change.
 - **Changes named by what they do.** A change's identity is its slug, three words like `bss_int16_columns`, used
   in its commit, record, branch and history refs. Numbers are only positions in the current order.
+- **Changes in waves.** Every change belongs to a wave, from small fixes outwards to the most aggressive changes.
+  A change depends only on its own wave or inner ones, so the inner waves can always go upstream alone.
 - **A stack that is reworked, not appended to.** Between releases the stack is working material: changes are
   folded, split, reordered and re-made freely. Their order is derived from the dependencies each change's record
   declares, with cycles refused, not from when it was written.
+- **Mechanical changes regenerated, not replayed.** Formatting, renames and other tool output are re-run from a
+  pinned recipe on the new code at each rebaseline, in any language, instead of conflicting.
 - **Rebaselined when the fork chooses.** Each fork picks how its stack follows upstream: manually, on a schedule,
   or automatically when upstream moves or releases. Whatever the trigger, a rebaselined stack is only released
   once CI passes on it.
@@ -21,12 +34,19 @@
 - **Immutable once released.** Releasing the stack records the released versions as history refs that are never
   moved or deleted, so anything built on a release can still be rebuilt, and each change's past versions can be
   compared. The refs live apart from everyday branches, so git tools and agents can show or filter them out.
-- **Visible.** A web application renders the stack and its whole history from the repository, knowing Oxbow's
+- **Visible.** `oxbow serve` renders the stack and its whole history from the repository, knowing Oxbow's
   records, refs and releases, so a person can see what the fork carries and how each change has moved.
 - **Branches with roles, but no merges.** Like gitflow there is a working line, a release line and a record of
   releases; unlike gitflow, they are moved by rebasing and promotion, never joined by merge commits.
 
 ## What Oxbow is not
+
+- **Not a merge workflow.** It never merges upstream in; a fork that wants merges wants different tools.
+- **Not a host or a service.** It runs where the repository is, with git as its only store; `oxbow serve` is a
+  local view, not a server holding state.
+- **Not a patch-file manager.** Changes are commits with records, not `.patch` files outside the history.
+- **Not a way to send changes upstream.** It keeps changes ready to send, and prepares the material; a person
+  sends them.
 
 ## Who it is for
 
@@ -48,4 +68,23 @@ It is not for:
 
 ## Principles
 
+- **Checked, not remembered.** Every rule is enforced by `oxbow check` and CI. A rule that cannot be checked is
+  not a rule.
+- **Derived, not curated.** Order, numbers, indexes and regenerated changes are computed from records and
+  recipes; nothing is kept in step by hand.
+- **The record is the change.** A change can be re-made from its record alone on new upstream code.
+- **Nothing is lost.** Backups before rewrites, immutable history after releases.
+- **Smallest change, in upstream's style.** Every line touched is a line that can conflict and a line upstream
+  has to review.
+- **Readable by people and agents alike.** Plain git, Markdown with schema-checked frontmatter, one short TOML
+  file.
+- **Same result everywhere.** Pinned tools, no shell, native binaries on Windows, macOS and Linux.
+
 ## Success
+
+- Lake.Parquet rebaselines and releases with `oxbow` alone ([roadmap.md](roadmap.md)).
+- A rebaseline is routine: replayed waves either apply or stop with a change named; regenerated waves never
+  conflict.
+- Any released version of the fork, and any change in it, can be rebuilt and compared years later.
+- Inner-wave changes go upstream without first being untangled, and the stack shrinks as upstream takes them.
+- A second fork, in another language, adopts Oxbow without changes to Oxbow's core.
