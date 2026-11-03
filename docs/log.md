@@ -30,3 +30,5 @@ generated:
   check, in `eng/DocsCheck`. `status` is OKF's `draft`, `stable` or `deprecated`. The code of conduct gains
   its `generated` field.
 - Decision 22: central package management, updated by Renovate; Paket and Dependabot not chosen.
+- Decision 23: System.CommandLine for arguments, Spectre.Console for output, plain under agents, CI and pipes,
+  with `--plain` and `--rich`. Decision 24: the command's behaviour is specified as Reqnroll features.

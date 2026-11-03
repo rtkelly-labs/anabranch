@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The command's behaviour, as Reqnroll features (decision 24). -->
+  <ItemGroup>
+    <PackageReference Include="Reqnroll.MSTest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../src/Oxbow/Oxbow.csproj" />
   </ItemGroup>
