@@ -1,0 +1,28 @@
+name: Feature request
+description: Something Oxbow should do
+title: "feat: "
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do with your fork, and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The command, option, record field or behaviour you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions it touches
+      description: Any decision in docs/decisions it would add to or change.

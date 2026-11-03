@@ -1,3 +1,18 @@
+---
+type: design
+title: "Upstreaming"
+description: "A change's path upstream, on upstream's terms, and the material Oxbow prepares."
+status: draft
+tags: [oxbow, upstream, lifecycle, policy]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Upstreaming
 
 Oxbow keeps a path open for every suitable change to be accepted upstream, on upstream's terms, and lets the

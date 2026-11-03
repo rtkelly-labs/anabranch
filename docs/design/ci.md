@@ -1,3 +1,18 @@
+---
+type: design
+title: "CI"
+description: "CI-agnostic commands, with GitHub Actions published as the first-class integration."
+status: draft
+tags: [oxbow, ci, github-actions]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # CI
 
 Oxbow does not depend on a CI service. Everything CI does is an `oxbow` command that needs only git, the

@@ -1,3 +1,18 @@
+---
+type: design
+title: "Rebaselining"
+description: "Moving the stack onto newer upstream: checking for upstream solutions, replaying outwards, continuing."
+status: draft
+tags: [oxbow, rebaseline, conflicts]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Rebaselining
 
 A rebaseline moves the stack onto newer upstream code. Whatever started it (a person, a schedule, upstream

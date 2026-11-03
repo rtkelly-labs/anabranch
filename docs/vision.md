@@ -1,7 +1,21 @@
+---
+type: vision
+title: "Oxbow: Vision"
+description: "Why Oxbow exists, what it is and is not, who it is for, its principles and what success looks like."
+status: draft
+tags: [oxbow, vision]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Oxbow: Vision
 
-> Draft. The specifics are in [changes.md](changes.md), [waves.md](waves.md), [recipes.md](recipes.md), [upstreaming.md](upstreaming.md), [rebaselining.md](rebaselining.md), [agents.md](agents.md), [ci.md](ci.md),
-> [refs.md](refs.md), [configuration.md](configuration.md) and [decisions.md](decisions.md).
+> Draft. The specifics are in [the design](index.md#design) and [the decisions](decisions/index.md).
 
 ## The problem
 

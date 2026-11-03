@@ -1,0 +1,49 @@
+name: Bug report
+description: Something Oxbow does wrong
+title: "bug: "
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What Oxbow did, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The commands you ran, in order. A small repository that shows it is best.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The command's output, with `--json` if it has it.
+      render: shell
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "`oxbow --version`, `git --version`, and `mise --version` if a pack or recipe is involved."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: The relevant part of `oxbow.toml`, and of any record or wave file involved.
+      render: toml

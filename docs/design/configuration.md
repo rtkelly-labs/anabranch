@@ -1,3 +1,18 @@
+---
+type: design
+title: "Configuration"
+description: "oxbow.toml for the high-level configuration, Markdown with frontmatter for the rest, and versioning."
+status: draft
+tags: [oxbow, configuration, toml, frontmatter]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Configuration
 
 A fork's Oxbow files are committed on the stack, so changing them is a commit that `oxbow check` validates and

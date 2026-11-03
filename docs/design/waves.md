@@ -1,6 +1,19 @@
-# Waves
+---
+type: design
+title: "Waves"
+description: "Changes are layered in waves from small fixes outwards; layering is strict."
+status: draft
+tags: [oxbow, waves, layering]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
 
-> The recipe mechanism is still being settled.
+# Waves
 
 A fork's changes are managed in **waves**: rings from the smallest, safest changes outwards to the most
 aggressive. Each change belongs to one wave. A fork starts with the inner waves and adds outer ones as it needs

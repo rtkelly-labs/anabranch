@@ -1,3 +1,18 @@
+---
+type: design
+title: "Agents"
+description: "How coding agents drive Oxbow: --json, oxbow next, a generated AGENTS.md section and a skill."
+status: draft
+tags: [oxbow, agents, json, cli]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Agents
 
 Coding agents do much of a fork's work, so Oxbow is built to be driven by them as well as by people.

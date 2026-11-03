@@ -1,3 +1,18 @@
+---
+type: roadmap
+title: "Roadmap"
+description: "Milestone 1, Lake.Parquet runs on Oxbow, and what follows."
+status: draft
+tags: [oxbow, roadmap]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Roadmap
 
 ## Milestone 1: Lake.Parquet runs on Oxbow

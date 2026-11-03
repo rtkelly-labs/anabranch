@@ -1,3 +1,18 @@
+---
+type: design
+title: "Changes: identity and order"
+description: "A change is named by its slug; the stack order is derived from dependencies."
+status: draft
+tags: [oxbow, changes, identity, ordering]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Changes: identity and order
 
 ## Identity

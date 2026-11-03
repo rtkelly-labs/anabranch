@@ -1,3 +1,18 @@
+---
+type: design
+title: "Branches and refs"
+description: "The refs Oxbow keeps, their roles, and which are never rewritten."
+status: draft
+tags: [oxbow, git, refs, history]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
+
 # Branches and refs
 
 Like gitflow, a fork has a working line, a release line and a record of releases. Unlike gitflow, they are moved

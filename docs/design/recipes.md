@@ -1,6 +1,19 @@
-# Recipes and strategies
+---
+type: design
+title: "Recipes and strategies"
+description: "How regenerated changes are re-run: three tiers of strategy and packs in any language."
+status: draft
+tags: [oxbow, recipes, strategies, packs]
+generated:
+  by: claude-opus-5.5
+  at: 2026-11-03
+sources:
+  - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
+    title: Design session
+    author: human:rtkelly13
+---
 
-> Proposed.
+# Recipes and strategies
 
 A regenerated change is not replayed: its **recipe** is run again on the new code. A recipe names a **strategy**
 and its parameters, in the change's record. Strategies come in three tiers, from what Oxbow does itself to what
