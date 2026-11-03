@@ -1,0 +1,27 @@
+# CI
+
+Oxbow does not depend on a CI service. Everything CI does is an `oxbow` command that needs only git, the
+toolchains its packs declare (through mise) and a token that can push, so it runs the same on any CI or a laptop.
+
+| Job | Command | When |
+|---|---|---|
+| Check | `oxbow check` | Every pull request and push to `stack` |
+| Prove | `oxbow verify --all` (or the changes a pull request touches) | Every pull request and push to `stack` |
+| Rebaseline | `oxbow rebaseline --unattended` | On the fork's cadence: by hand, on a schedule, or when upstream moves |
+| Stage | `oxbow stage` | After a clean rebaseline |
+| Release | `oxbow release` | When the staged candidate is green |
+
+`--unattended` never asks: it finishes and stages, or stops, leaves its progress on a branch, and reports what
+needs a decision with `--json`.
+
+## GitHub Actions
+
+GitHub Actions is the first-class integration, published with Oxbow:
+
+- **A reusable action** that installs Oxbow and mise, and runs a command.
+- **`oxbow init --ci github`** writes the fork's workflows for the jobs above, set by `oxbow.toml` (cadence,
+  schedule). They are generated and checked like the `AGENTS.md` section, so they follow the configuration.
+- **On a stopped unattended rebaseline**, the workflow opens a draft pull request on the fork naming the change and
+  what is needed, using `gh`.
+
+Other services (GitLab, Azure DevOps) need only their own templates; the commands do not change.
