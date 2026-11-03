@@ -39,3 +39,5 @@ says which. A new decision takes the next number.
 | 17 | [Agents drive Oxbow through `--json`, `oxbow next`, a generated `AGENTS.md` section and a skill](0017-agents-drive-oxbow-through-json-oxbow.md) | 3 November 2026 |
 | 18 | [Release versioning is the fork's choice; the upstream base is always recorded](0018-release-versioning-is-the-fork-s.md) | 3 November 2026 |
 | 19 | [CI-agnostic commands; GitHub Actions published as the first-class integration](0019-ci-agnostic-commands-github-actions-published.md) | 3 November 2026 |
+| 20 | [Oxbow 1.0 is the goal, reached through milestones 0 to 3; the repository stays private for now](0020-oxbow-1-0-is-the-goal.md) | 3 November 2026 |
+| 21 | [Packages and namespaces are plain `Oxbow`](0021-packages-and-namespaces-are-oxbow.md) | 3 November 2026 |

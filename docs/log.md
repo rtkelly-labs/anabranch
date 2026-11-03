@@ -24,3 +24,5 @@ generated:
 - Documents organised as an OKF bundle: design under `design/`, one file per decision under `decisions/`.
 - Open-source foundation: licence, contributing guide, AI policy, code of conduct, security policy, issue and
   pull request templates, agent instructions.
+- Decision 20: Oxbow 1.0 as the goal, milestone 0 added, the repository private for now. Decision 21:
+  packages and namespaces are plain `Oxbow`.
