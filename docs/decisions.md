@@ -42,3 +42,12 @@ regenerated from a recipe at each rebaseline rather than replayed. See [waves.md
 
 Why: conflict and upstream value both follow how aggressive a change is. Layering by it keeps the fixes that
 matter most cheap to carry, and stops formatting or renames from conflicting on every rebaseline.
+
+## 6. Wave layering is strict; waves are set up per fork and evolve on the stack (3 November 2026)
+
+A dependency on an outer wave is refused by `oxbow check`. A fork adopting waves records its existing outward
+dependencies as named exceptions, which may only be removed. The waves are chosen with `oxbow waves init` and
+kept in a configuration file on the stack, changed in the working copy like any other part of it.
+
+Why: an inner wave is only worth having if its changes stand without the outer ones, which is what lets them go
+upstream alone. Soft layering would let that erode one dependency at a time.

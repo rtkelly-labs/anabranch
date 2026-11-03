@@ -1,6 +1,6 @@
 # Waves
 
-> Proposed; the standard list and recipe mechanism are still being settled.
+> The recipe mechanism is still being settled.
 
 A fork's changes are managed in **waves**: rings from the smallest, safest changes outwards to the most
 aggressive. Each change belongs to one wave. A fork starts with the inner waves and adds outer ones as it needs
@@ -8,8 +8,8 @@ them.
 
 ## The rules
 
-- **Waves are layers.** The stack is applied wave by wave, inner first. A change may depend only on changes in its
-  own wave or an inner one; a dependency on an outer wave is refused.
+- **Waves are layers, strictly.** The stack is applied wave by wave, inner first. A change may depend only on
+  changes in its own wave or an inner one; `oxbow check`, and so CI, refuses a dependency on an outer wave.
 - **Order inside a wave** is the dependency order of [changes.md](changes.md): dependencies first, then group,
   then slug.
 - **Outer means more aggressive**: more lines touched, more conflict at each rebaseline, less likely to go
@@ -53,9 +53,17 @@ optimisation touched the same lines (`half_time_types` alone depends on 10 outer
 `decimal_scale_enforced` and `wall_clock_timestamps` on `page_index_write`). Adopting waves means re-making those
 16 on the inner code, which is the point: an inner change that does not lean on outer ones can go upstream alone.
 
+`oxbow waves adopt` assigns a fork's changes to waves and lists each outward dependency as a named **exception**
+in the configuration. `oxbow check` accepts the listed exceptions and refuses any new one, so the list only
+shrinks as changes are re-made.
+
 ## Defining waves interactively
 
 `oxbow waves init` walks through the list: for each standard wave, keep it or not, rename it, describe what goes
 in it, and for a regenerated wave choose its recipe. It can add custom waves at any position, and writes the
 fork's configuration. `oxbow waves` shows the waves with their changes; `oxbow waves edit` reruns the walk-through
 on an existing configuration. Every wave can also be written by hand in the configuration.
+
+The waves are chosen when Oxbow is set up and evolve with the fork. The configuration is a file on the stack,
+changed in the working copy like any other part of it: adding, splitting, reordering or renaming a wave is a
+commit, checked by `oxbow check` against the changes' waves, and released with the stack.
