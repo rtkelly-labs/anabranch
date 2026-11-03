@@ -38,8 +38,9 @@ dotnet run --project eng/DocsCheck             # docs frontmatter, types, tags, 
 pnpm dlx @ls-lint/ls-lint                      # file names; bans shell scripts (.sh, .ps1, .cmd and the rest)
 ```
 
-CI (`.github/workflows/`) runs all of these on every pull request, on Windows, Linux and macOS. The required
-checks are `build`, which passes only when every CI job does, and `pr-title`, which holds the title to Conventional
+CI (`.github/workflows/`) runs all of these on every pull request, on Windows and Linux. macOS runners are scarce,
+so macOS runs only on a pull request labelled `regression`, or when CI is run by hand. The required checks are
+`build`, which passes only when every CI job that ran passed, and `pr-title`, which holds the title to Conventional
 Commits because it becomes the squashed commit's subject. Actions are pinned to commit SHAs with the version in a
 comment; Renovate (`.github/renovate.json`) updates them and the NuGet packages, a week after each release.
 
