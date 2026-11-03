@@ -47,6 +47,9 @@ branch = "master"
 prefix = "lake"            # commit subjects: lake(bss_int16_columns): ...
 cadence = "manual"         # manual | schedule | automatic
 
+[release]
+versioning = "derived"     # derived | upstream | manual
+
 [[waves]]
 name = "format_fixes"
 description = "Output or reading that disagrees with the spec or the reference implementation"
@@ -62,3 +65,17 @@ toolchain = { dotnet = "10.0.100" }
 
 `oxbow.toml` is read by a TOML library maintained with Oxbow: a source generator binds the file to typed
 configuration classes at compile time, so it needs no reflection and works under native AOT (decision 11).
+
+## Versioning
+
+How a fork numbers its releases is the maintainer's choice, set in `[release]`:
+
+- **`derived`**: the fork's own semver, with Oxbow proposing each bump from the records (major for a removal or a
+  change recorded as breaking, minor for a new change or a new upstream minor, patch otherwise).
+- **`upstream`**: upstream's version with the fork's revision added (`6.1.0-lake.3`, or a fourth number where the
+  ecosystem allows it).
+- **`manual`**: the maintainer gives the version at `oxbow release`.
+
+Whatever the scheme, every release records the upstream version and commit it is based on, in its history ref,
+its release notes and, where the ecosystem has a field for it, its package metadata. Release notes are written
+from the records: changes added, dropped (superseded or released upstream), re-made and moved between waves.
