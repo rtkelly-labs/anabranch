@@ -132,3 +132,12 @@ attribution removed.
 
 Why: a fork that cannot give changes back carries them forever; one that gives them back carelessly costs the
 maintainer it depends on. Following each upstream's policy honestly is what keeps that path open.
+
+## 15. An upstream lifecycle in each record (3 November 2026)
+
+A change's record carries its upstream status: `fork-only`, `candidate`, `offered`, `accepted`, `released` or
+`declined`, each move made by an `oxbow upstream` command; a rebaseline drops changes upstream has released.
+`oxbow upstream prepare` writes the material for a person to send. See [upstreaming.md](upstreaming.md).
+
+Why: a rebaseline has to know which changes upstream now carries, and the fork has to know what it still owes
+an answer on. Kept in the records, both are checked and visible in `oxbow serve`.
