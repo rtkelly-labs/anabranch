@@ -8,15 +8,18 @@ only code so far is the solution and `oxbow --version`. Start at [docs/index.md]
 - **Everything is in `docs/`**, an Open Knowledge Format (OKF 0.2) bundle. Every Markdown file there starts with
   YAML frontmatter: `type`, `title`, `description`, `status`, `tags`, `generated: { by, at }`. Keep it accurate
   when you write or change a document: `generated.by` is `claude-opus-5.5` (or whichever model and version you
-  are), never a person, and never remove it. Do not add `verified`; only a person does that.
+  are), never a person, and never remove it. Do not add `verified`; only a person does that. Each `type` has a
+  schema in `eng/DocsCheck/schemas/`, and `type` and `tags` come from `eng/DocsCheck/vocabulary.json`; add a
+  tag there before using it.
 - **Decisions** are one file each in `docs/decisions/NNNN-<title>.md`, listed in `docs/decisions/index.md`. A
   decision is made by the maintainer (`decided.by`), not by an agent: propose it, and record it only once they
   agree. A later decision that changes one says which.
 - **Design** is in `docs/design/`; the vision and roadmap are at the top of `docs/`.
 - **`docs/log.md`** gets a dated line for every change in meaning to the documents.
 - **Code** is `Oxbow.slnx`: `src/Oxbow` (the `oxbow` command, native AOT and a `dotnet tool`), `src/Oxbow.Core`
-  (the library), `src/Oxbow.Toml`, and a test project for each under `tests/`. Package versions are in
-  `Directory.Packages.props`; build settings in `Directory.Build.props`. Warnings are errors.
+  (the library), `src/Oxbow.Toml`, `eng/DocsCheck` (the document checks), and a test project for each under
+  `tests/`. Package versions are in `Directory.Packages.props`; build settings in `Directory.Build.props`.
+  Warnings are errors.
 - Root keeps `README.md`, `LICENSE`, this file, the solution and its build files, and tool configuration.
   Community files (contributing, AI policy, code of conduct, security) are in `docs/`, where GitHub also finds
   them.
@@ -30,6 +33,7 @@ dotnet build Oxbow.slnx
 dotnet test --solution Oxbow.slnx
 dotnet format Oxbow.slnx --verify-no-changes   # .editorconfig style
 dotnet publish src/Oxbow -c Release -r <rid>   # native AOT; needs the platform's C/C++ linker
+dotnet run --project eng/DocsCheck             # docs frontmatter, types, tags, links and anchors
 pnpm dlx @ls-lint/ls-lint                      # file names; bans shell scripts (.sh, .ps1, .cmd and the rest)
 ```
 

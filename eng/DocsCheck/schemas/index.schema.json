@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtkelly-labs/oxbow/eng/DocsCheck/schemas/index.schema.json",
+  "title": "A directory listing (OKF index.md)",
+  "$ref": "common.schema.json",
+  "required": [],
+  "properties": {
+    "type": { "const": "index" }
+  },
+  "unevaluatedProperties": false
+}

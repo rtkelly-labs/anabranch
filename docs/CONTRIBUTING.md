@@ -36,9 +36,13 @@ with what is decided and why, and a line in [log.md](log.md). The code follows o
 ## Documents
 
 `docs/` is an [OKF bundle](index.md): every Markdown file starts with frontmatter (`type`, `title`,
-`description`, `status`, `generated`). When you write or substantially change a document, set `generated.by` to
-who wrote it (`human:<github-login>`, or `<model>/<version>` for an agent), and add `verified` with your login and
-the date when you have checked agent-written content.
+`description`, `status`, `tags`, `generated`). When you write or substantially change a document, set
+`generated.by` to who wrote it (`human:<github-login>`, or `<model>/<version>` for an agent), and add `verified`
+with your login and the date when you have checked agent-written content.
+
+Each `type` has a schema, and `type` and `tags` come from a controlled list, all in
+[eng/DocsCheck](../eng/DocsCheck/vocabulary.json); add a tag there before you use it.
+`dotnet run --project eng/DocsCheck` checks the frontmatter and every relative link and anchor, as CI does.
 
 ## Reporting issues
 

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtkelly-labs/oxbow/eng/DocsCheck/schemas/common.schema.json",
+  "title": "Frontmatter every Oxbow document carries (OKF 0.2)",
+  "type": "object",
+  "required": ["type", "title", "description", "status", "tags", "generated"],
+  "properties": {
+    "okf_version": { "const": "0.2" },
+    "type": { "type": "string" },
+    "title": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "status": { "enum": ["draft", "stable", "deprecated"] },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+    },
+    "generated": {
+      "description": "Who wrote the document: human:<login>, or the model and version, such as claude-opus-5.5.",
+      "type": "object",
+      "required": ["by", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "by": { "type": "string", "pattern": "^(human:[A-Za-z0-9-]+|[a-z0-9][a-z0-9./-]*)$" },
+        "at": { "$ref": "#/$defs/date" }
+      }
+    },
+    "verified": {
+      "description": "Set only by the person who checked the document: one mapping or a list.",
+      "oneOf": [
+        { "$ref": "#/$defs/verification" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/verification" } }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["resource", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/text" },
+          "resource": { "$ref": "#/$defs/text" },
+          "title": { "$ref": "#/$defs/text" },
+          "author": { "$ref": "#/$defs/human" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "human": { "type": "string", "pattern": "^human:[A-Za-z0-9-]+$" },
+    "verification": {
+      "type": "object",
+      "required": ["by", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "by": { "$ref": "#/$defs/human" },
+        "at": { "$ref": "#/$defs/date" }
+      }
+    }
+  }
+}

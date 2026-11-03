@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtkelly-labs/oxbow/eng/DocsCheck/schemas/design.schema.json",
+  "title": "A design document",
+  "$ref": "common.schema.json",
+  "required": ["sources"],
+  "properties": {
+    "type": { "const": "design" }
+  },
+  "unevaluatedProperties": false
+}

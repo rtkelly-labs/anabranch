@@ -26,3 +26,6 @@ generated:
   pull request templates, agent instructions.
 - Decision 20: Oxbow 1.0 as the goal, milestone 0 added, the repository private for now. Decision 21:
   packages and namespaces are plain `Oxbow`.
+- Document checks: a frontmatter schema per `type`, a controlled list of types and tags, and a link and anchor
+  check, in `eng/DocsCheck`. `status` is OKF's `draft`, `stable` or `deprecated`. The code of conduct gains
+  its `generated` field.

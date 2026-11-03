@@ -1,10 +1,14 @@
 <Solution>
+  <Folder Name="/eng/">
+    <Project Path="eng/DocsCheck/DocsCheck.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Oxbow.Core/Oxbow.Core.csproj" />
     <Project Path="src/Oxbow.Toml/Oxbow.Toml.csproj" />
     <Project Path="src/Oxbow/Oxbow.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DocsCheck.Tests/DocsCheck.Tests.csproj" />
     <Project Path="tests/Oxbow.Core.Tests/Oxbow.Core.Tests.csproj" />
     <Project Path="tests/Oxbow.Tests/Oxbow.Tests.csproj" />
     <Project Path="tests/Oxbow.Toml.Tests/Oxbow.Toml.Tests.csproj" />
