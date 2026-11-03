@@ -84,7 +84,9 @@ them into each fork as local packs would let them drift.
 ## 10. `oxbow.toml` for the high-level configuration, detail under `oxbow/` (3 November 2026)
 
 A fork's high-level configuration (upstream, cadence, prefix, waves, packs) is `oxbow.toml` at the repository
-root. Records are `changes/<slug>.md`. Anything that grows with the stack (adoption exceptions, local packs and
-their data) lives under `oxbow/`. All of it is committed on the stack. See [configuration.md](configuration.md).
+root. Everything else Oxbow reads is Markdown with frontmatter checked against a published schema: records in
+`changes/<slug>.md`, waves in `oxbow/waves/`, adoption exceptions in `oxbow/exceptions/`. Local packs and their
+data live in `oxbow/packs/`. All of it is committed on the stack. See [configuration.md](configuration.md).
 
-Why: one short file says what the fork is and how it is run; keeping bulky detail out of it keeps it readable.
+Why: one short file says what the fork is and how it is run. Markdown with schema-checked frontmatter makes the
+detail both data and documentation, read the same way by people, agents and Oxbow.

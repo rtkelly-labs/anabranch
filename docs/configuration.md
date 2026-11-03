@@ -3,14 +3,40 @@
 A fork's Oxbow files are committed on the stack, so changing them is a commit that `oxbow check` validates and
 that is released with the stack.
 
+Two formats: one TOML file for the high-level configuration, and Markdown files with structured frontmatter for
+everything else, so each file is both data Oxbow checks and prose a person or agent reads.
+
 | Path | What | Written by |
 |---|---|---|
-| `oxbow.toml` | The high-level configuration: upstream, cadence, prefix, waves, packs | `oxbow init`, `oxbow waves init` / `edit`, by hand |
-| `changes/<slug>.md` | One record per change, YAML frontmatter then the record | `oxbow new`, people and agents |
-| `oxbow/` | Detail too bulky or too generated for `oxbow.toml`: adoption exceptions, local packs and their data (member lists, rename maps) | Oxbow commands, local packs |
+| `oxbow.toml` | The high-level configuration: upstream, cadence, prefix, the list of waves, packs | `oxbow init`, `oxbow waves init` / `edit`, by hand |
+| `changes/<slug>.md` | One record per change | `oxbow new`, people and agents |
+| `oxbow/waves/<wave>.md` | A wave: its rules and recipe defaults in frontmatter, what belongs in it and why in the body | `oxbow waves init` / `edit`, by hand |
+| `oxbow/exceptions/<slug>.md` | An outward dependency allowed while a change is re-made: frontmatter names it, the body says what re-making it involves | `oxbow waves adopt`; deleted as each is resolved |
+| `oxbow/packs/` | Local packs, with their data in whatever form the pack reads | The pack's authors |
 
 `oxbow.toml` stays short enough to read in one screen: what the fork is and how it is run. Anything that grows
-with the number of changes lives under `oxbow/`.
+with the stack lives under `oxbow/` or `changes/`.
+
+## Frontmatter
+
+Every Markdown file Oxbow reads has a frontmatter schema, published with Oxbow as JSON Schema so editors and
+agents can validate as they write. `oxbow check` refuses a file whose frontmatter breaks its schema, including a
+key the schema does not know, so a misspelt key fails rather than being ignored. The body is free Markdown with
+the headings each kind of file requires (a record's "What and why", "Evaluation", "Upstream", "Compatibility").
+
+```yaml
+---
+slug: bss_int16_columns
+title: BYTE_STREAM_SPLIT for INT16 columns
+wave: format_fixes
+group: Encodings
+status: fork-only
+depends_on: [data_page_v2]
+upstream: null
+---
+```
+
+## `oxbow.toml`
 
 ```toml
 [upstream]
