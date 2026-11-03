@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Oxbow is a tool for keeping a fork as upstream plus a stack of recorded changes. It is being designed; there is
-no code yet. Start at [docs/index.md](docs/index.md).
+Oxbow is a tool for keeping a fork as upstream plus a stack of recorded changes. It is being designed; the
+only code so far is the solution and `oxbow --version`. Start at [docs/index.md](docs/index.md).
 
 ## Where things live
 
@@ -14,7 +14,10 @@ no code yet. Start at [docs/index.md](docs/index.md).
   agree. A later decision that changes one says which.
 - **Design** is in `docs/design/`; the vision and roadmap are at the top of `docs/`.
 - **`docs/log.md`** gets a dated line for every change in meaning to the documents.
-- Root keeps `README.md`, `LICENSE`, this file, and tool configuration (`.ls-lint.yml`, `orca.yaml`).
+- **Code** is `Oxbow.slnx`: `src/Oxbow` (the `oxbow` command, native AOT and a `dotnet tool`), `src/Oxbow.Core`
+  (the library), `src/Oxbow.Toml`, and a test project for each under `tests/`. Package versions are in
+  `Directory.Packages.props`; build settings in `Directory.Build.props`. Warnings are errors.
+- Root keeps `README.md`, `LICENSE`, this file, the solution and its build files, and tool configuration.
   Community files (contributing, AI policy, code of conduct, security) are in `docs/`, where GitHub also finds
   them.
 - Scratch files go in `temp/`, and local notes in `TODO.md`; both are gitignored.
@@ -22,7 +25,12 @@ no code yet. Start at [docs/index.md](docs/index.md).
 ## Commands
 
 ```bash
-pnpm dlx @ls-lint/ls-lint        # file names; bans shell scripts (.sh, .ps1, .cmd and the rest)
+dotnet tool restore && dotnet restore Oxbow.slnx
+dotnet build Oxbow.slnx
+dotnet test --solution Oxbow.slnx
+dotnet format Oxbow.slnx --verify-no-changes   # .editorconfig style
+dotnet publish src/Oxbow -c Release -r <rid>   # native AOT; needs the platform's C/C++ linker
+pnpm dlx @ls-lint/ls-lint                      # file names; bans shell scripts (.sh, .ps1, .cmd and the rest)
 ```
 
 Scripts are C# files run with `dotnet run <script>.cs`; there are no shell scripts. Estate conventions are

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Oxbow.Toml/Oxbow.Toml.csproj" />
+  </ItemGroup>
+</Project>
