@@ -13,6 +13,12 @@ on features, mechanical edits such as formatting and renames conflict at every u
 version of a change shipped in which release. The fork stops following upstream, or stops being able to give
 anything back.
 
+Coding agents make this sharper. They make it cheap to fork almost anything and change it quickly, and just as
+cheap to bury an upstream maintainer in large, tangled, unasked-for contributions. Oxbow is for running such a
+fork with a structure that keeps its changes small, independent and evidenced, so that the ones upstream wants
+can be offered to it on its terms, one at a time, for as long as the fork lives, and the fork shrinks as they
+are accepted.
+
 ## What Oxbow is
 
 - **Upstream's history, untouched, plus a linear stack.** Nothing is ever merged above upstream, so the fork's
@@ -20,7 +26,13 @@ anything back.
 - **Changes named by what they do.** A change's identity is its slug, three words like `bss_int16_columns`, used
   in its commit, record, branch and history refs. Numbers are only positions in the current order.
 - **Changes in waves.** Every change belongs to a wave, from small fixes outwards to the most aggressive changes.
-  A change depends only on its own wave or inner ones, so the inner waves can always go upstream alone.
+  A change depends only on its own wave or inner ones, so each small change in an inner wave can genuinely be
+  offered upstream on its own.
+- **Light on upstream.** Oxbow prepares a change for upstream (its branch on upstream's code, its evidence, the
+  description a maintainer needs) and tracks it until upstream releases it or declines it, when the change is
+  dropped or kept. It follows each upstream's contribution policy, recorded in `oxbow.toml`, including whether
+  AI-assisted contributions are accepted; where they are not, a change is re-made by a person before it is
+  offered. A person always decides what to send and sends it.
 - **A stack that is reworked, not appended to.** Between releases the stack is working material: changes are
   folded, split, reordered and re-made freely. Their order is derived from the dependencies each change's record
   declares, with cycles refused, not from when it was written.
@@ -45,8 +57,8 @@ anything back.
 - **Not a host or a service.** It runs where the repository is, with git as its only store; `oxbow serve` is a
   local view, not a server holding state.
 - **Not a patch-file manager.** Changes are commits with records, not `.patch` files outside the history.
-- **Not a way to send changes upstream.** It keeps changes ready to send, and prepares the material; a person
-  sends them.
+- **Not an automatic contributor.** It never opens an issue or pull request upstream itself; it prepares the
+  material and a person sends it.
 
 ## Who it is for
 
