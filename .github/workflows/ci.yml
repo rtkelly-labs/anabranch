@@ -1,0 +1,100 @@
+# Every check, on every pull request and on main. Branch protection requires two checks: `build` (below, which
+# passes only when every job here passes) and `pr-title` (pr-title.yml).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  dotnet:
+    name: dotnet (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-latest
+            rid: osx-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore && dotnet restore Oxbow.slnx
+      - run: dotnet build Oxbow.slnx -c Release --no-restore
+      - run: dotnet test --solution Oxbow.slnx -c Release --no-build
+      - name: Publish native AOT
+        run: dotnet publish src/Oxbow -c Release -r ${{ matrix.rid }} -o artifacts/publish
+      - name: Run the native binary
+        run: artifacts/publish/oxbow --version
+      - name: Pack and run the dotnet tool
+        if: matrix.rid == 'linux-x64'
+        run: |
+          dotnet pack src/Oxbow -c Release --no-build -o artifacts/package
+          dotnet tool install Oxbow --tool-path artifacts/tool --source artifacts/package
+          artifacts/tool/oxbow --version
+
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet format Oxbow.slnx --verify-no-changes
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Frontmatter, types, tags, links and anchors
+        run: dotnet run --project eng/DocsCheck -c Release
+      - name: File names
+        uses: ls-lint/action@a87c5eb4fb26d7af1bd0adba203dd1e76f7e94eb # v2.3.2
+
+  build:
+    if: always()
+    needs: [dotnet, format, docs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then exit 1; fi
+          done
