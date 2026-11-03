@@ -22,17 +22,36 @@ them.
 
 ## The standard waves
 
-`oxbow waves init` offers these, inner to outer. A fork keeps, drops, renames or adds to them.
+`oxbow waves init` offers these, inner to outer. They are drawn from the 15 groups of Lake.Parquet's 90 changes
+(rtkelly-labs/parquet-dotnet), made general. A fork keeps, drops, renames, splits or adds to them; most forks
+end up with 10 to 15.
 
-| # | Wave | What goes in it | Applied by | Goes upstream |
-|---|---|---|---|---|
-| 1 | `fixes` | Correctness fixes: a wrong result, a crash, a spec violation | Replay | Yes, first |
-| 2 | `tests` | Tests and coverage for upstream's code, no behaviour change | Replay | Yes |
-| 3 | `features` | Additions: new APIs, formats, options | Replay | Often |
-| 4 | `performance` | Same behaviour, faster or leaner, with benchmark evidence | Replay | Often |
-| 5 | `removals` | Deprecations, dropped targets, members and files left out | Replay | Rarely |
-| 6 | `tooling` | The fork's own packaging, CI, build and scripts | Replay | No |
-| 7 | `mechanical` | Formatting, renames, generated code: the output of a tool | Regenerate | No |
+| # | Wave | What goes in it | Lake.Parquet's groups | Lake | Applied by | Upstream |
+|---|---|---|---|---|---|---|
+| 1 | `upstream_ready` | A fix already proposed upstream, kept until upstream releases it | For upstream | 1 | Replay | Proposed |
+| 2 | `format_fixes` | Output or reading that disagrees with the spec or the reference implementation | Statistics, Encodings, Dates and times, Decimals, Thrift | 26 | Replay | Yes, first |
+| 3 | `api_fixes` | A crash, a leak or wrong behaviour at the API's edges | Reader and writer | 6 | Replay | Yes |
+| 4 | `type_support` | Types and shapes upstream rejects or mishandles | Schema and types, Nested data | 13 | Replay | Yes |
+| 5 | `test_coverage` | Tests for upstream's code, no behaviour change | Coverage | 4 | Replay | Yes |
+| 6 | `features` | New capability: APIs, formats, options | Features | 5 | Replay | Often |
+| 7 | `performance` | Same behaviour, faster or leaner, with benchmark evidence | Performance | 11 | Replay | Often |
+| 8 | `verification` | Harnesses against reference implementations, benchmarks | Verification | 3 | Replay | Sometimes |
+| 9 | `platform` | Targets, trimming, native AOT | The `aot_*` changes, Foundation's targets | 10 | Replay | Rarely |
+| 10 | `removals` | Deprecations, dropped targets, files and members left out | Left out | 8 | Replay | No |
+| 11 | `fork_tooling` | The fork's own CI, scripts and indexes | Foundation | 2 | Replay | No |
+| 12 | `fork_identity` | Package name, namespace and branding | Foundation (`lake_parquet_packaging`) | 1 | Regenerate | No |
+| 13 | `formatting` | Automatic formatting and other whole-tree tool output | None yet | 0 | Regenerate | No |
+
+A large wave can be split by area (Lake.Parquet's `format_fixes` holds 26 changes across five areas); the split
+waves sit next to each other.
+
+## Lake.Parquet against these waves
+
+Lake.Parquet's dependencies were recorded as "comes after", not as waves, and 27 of them point outwards across
+16 changes: an inner change built on an outer one. Most are a fix or type change written after a feature or
+optimisation touched the same lines (`half_time_types` alone depends on 12 outer changes; `writer_double_dispose`,
+`decimal_scale_enforced` and `wall_clock_timestamps` on `page_index_write`). Adopting waves means re-making those
+16 on the inner code, which is the point: an inner change that does not lean on outer ones can go upstream alone.
 
 ## Defining waves interactively
 
