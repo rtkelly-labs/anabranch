@@ -34,7 +34,12 @@ solutions and records one outcome in the change's record:
 4. **Re-make, do not merge hunks.** `oxbow remake <slug>` gives a person or agent the record, the old diff and the
    new code, and requires `verify` to pass. `git rerere` stays on, so a resolution is reused when the same
    change is replayed again.
-5. **Regenerated waves run last**, from their recipes. They do not conflict; they fail if a recipe's target has
+5. **Carry on from where it stopped.** `oxbow rebaseline --continue` checks that the re-made change passes
+   `verify`, commits it, and resumes replaying from the next change, as `git rebase --continue` does. The
+   rebaseline's progress (target upstream commit, the changes done, the one stopped on, its backup) is kept under
+   `.git/oxbow/`, so it survives a closed terminal or a handover from a person to an agent. `--abort` restores the
+   backup; `oxbow rebaseline --status` shows where it is.
+6. **Regenerated waves run last**, from their recipes. They do not conflict; they fail if a recipe's target has
    gone, which also stops the rebaseline.
 
 A rebaseline never releases with a change skipped, or with a change under review undecided.
@@ -43,4 +48,4 @@ A rebaseline never releases with a change skipped, or with a change under review
 
 Under a scheduled or automatic cadence, CI rebaselines on a branch. A clean, green result is staged for release.
 A conflict, a failure or a change under review opens a draft pull request on the fork naming what needs a
-decision, and stops there.
+decision, and stops there; whoever resolves it checks out the branch and runs `oxbow rebaseline --continue`.
