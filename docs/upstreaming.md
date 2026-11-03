@@ -15,8 +15,11 @@ A change's record carries its upstream `status`; each move is made by an `oxbow`
 | `accepted` | Merged upstream, not yet in a release the stack is based on | `oxbow upstream accepted <slug> <url>` |
 | `released` | In the upstream release the stack is based on | Detected at rebaseline, which drops the change and keeps its history refs |
 | `declined` | Upstream said no; the record says why | `oxbow upstream declined <slug> <reason>` |
+| `superseded` | Upstream solved the problem its own way, found at a rebaseline ([rebaselining.md](rebaselining.md)) | Recorded when the review decides; the change is dropped |
 
-A declined change stays in the fork, and may move to an outer wave.
+A declined change stays in the fork, and may move to an outer wave. A record also links the upstream issues and
+pull requests that relate to its problem, its own and other people's, so a rebaseline can notice when someone
+else's fix lands.
 
 ## Preparing material
 

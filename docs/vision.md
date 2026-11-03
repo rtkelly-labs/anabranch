@@ -1,6 +1,6 @@
 # Oxbow: Vision
 
-> Draft. The specifics are in [changes.md](changes.md), [waves.md](waves.md), [recipes.md](recipes.md), [upstreaming.md](upstreaming.md),
+> Draft. The specifics are in [changes.md](changes.md), [waves.md](waves.md), [recipes.md](recipes.md), [upstreaming.md](upstreaming.md), [rebaselining.md](rebaselining.md),
 > [refs.md](refs.md), [configuration.md](configuration.md) and [decisions.md](decisions.md).
 
 ## The problem
