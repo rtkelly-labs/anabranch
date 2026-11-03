@@ -51,3 +51,13 @@ kept in a configuration file on the stack, changed in the working copy like any 
 
 Why: an inner wave is only worth having if its changes stand without the outer ones, which is what lets them go
 upstream alone. Soft layering would let that erode one dependency at a time.
+
+## 7. Recipes in three tiers, pinned and run without a shell (3 November 2026)
+
+A regenerated change's record names a strategy: built into Oxbow (text and file edits, any language),
+structural (ast-grep rules, many languages), or a language's own tool, through a plain command or a strategy
+pack that describes its strategies. Every tool is pinned by a manifest, every command is an argument list, and
+every recipe is scoped by globs and proven deterministic by `oxbow verify`. See [recipes.md](recipes.md).
+
+Why: forks are in many languages and some edits only one language's tools can make. Tiers keep the common cases
+portable and the specific ones possible, and pinning makes a recipe give the same result on every machine.
