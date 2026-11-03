@@ -1,0 +1,169 @@
+# A tag vX.Y.Z builds the native binaries and the Oxbow dotnet tool, and makes a GitHub release with notes from
+# git-cliff. The tag must match <VersionPrefix> in Directory.Build.props. Run it by hand to build everything
+# without releasing. Packages go to NuGet, by trusted publishing, only when the repository variable NUGET_PUBLISH
+# is 'true' and NUGET_USER names the nuget.org account whose trusted publishing policy allows this workflow.
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        name: The version, checked against the tag
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)
+          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $REF_NAME does not match VersionPrefix $version in Directory.Build.props."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  binaries:
+    name: binaries (${{ matrix.rid }})
+    needs: version
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: ubuntu-24.04-arm
+            rid: linux-arm64
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-latest
+            rid: osx-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet publish src/Oxbow -c Release -r "$RID" -p:Version="$VERSION" -o artifacts/publish
+      - run: artifacts/publish/oxbow --version
+      - name: Archive
+        run: |
+          mkdir -p artifacts/release
+          name="oxbow-$VERSION-$RID"
+          if [ "$RID" = win-x64 ]; then
+            7z a "artifacts/release/$name.zip" ./artifacts/publish/oxbow.exe ./LICENSE ./README.md
+          else
+            tar -czf "artifacts/release/$name.tar.gz" -C artifacts/publish oxbow -C ../.. LICENSE README.md
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binary-${{ matrix.rid }}
+          path: artifacts/release/*
+          if-no-files-found: error
+
+  package:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet pack src/Oxbow -c Release -p:Version="$VERSION" -o artifacts/package
+      - name: Install and run the tool
+        run: |
+          dotnet tool install Oxbow --version "$VERSION" --tool-path artifacts/tool --source artifacts/package
+          artifacts/tool/oxbow --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: artifacts/package/*.nupkg
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [version, binaries, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+      id-token: write # NuGet trusted publishing
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts/release
+          merge-multiple: true
+      - name: Checksums
+        working-directory: artifacts/release
+        run: sha256sum -- * > SHA256SUMS
+      - id: notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: cliff.toml
+          args: --latest --strip all
+        env:
+          OUTPUT: artifacts/notes.md
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=""
+          case "$VERSION" in 0.*) prerelease=--prerelease ;; esac
+          gh release create "$TAG" artifacts/release/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Oxbow $VERSION" --notes-file artifacts/notes.md $prerelease
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        if: vars.NUGET_PUBLISH == 'true'
+        with:
+          global-json-file: global.json
+      - id: nuget
+        if: vars.NUGET_PUBLISH == 'true'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push to NuGet
+        if: vars.NUGET_PUBLISH == 'true'
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/release/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

@@ -43,6 +43,12 @@ checks are `build`, which passes only when every CI job does, and `pr-title`, wh
 Commits because it becomes the squashed commit's subject. Actions are pinned to commit SHAs with the version in a
 comment; Renovate (`.github/renovate.json`) updates them and the NuGet packages, a week after each release.
 
+A release is a tag `vX.Y.Z` matching `<VersionPrefix>` in `Directory.Build.props`, pushed by the maintainer, never
+by an agent. `.github/workflows/release.yml` then builds the native binaries and the `dotnet tool`, and makes a
+GitHub release with notes from `cliff.toml` (git-cliff). Preview them with
+`uvx --from git-cliff git-cliff --unreleased --tag vX.Y.Z`. Running the workflow by hand builds everything without
+releasing.
+
 Scripts are C# files run with `dotnet run <script>.cs`; there are no shell scripts. Estate conventions are
 checked from a rig checkout (`C:\code\personal\rig`) with `uv run repo-governance audit <path>` and
 `uv run repo-governance agents-audit <path>`.
