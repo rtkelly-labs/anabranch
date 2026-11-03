@@ -12,7 +12,8 @@ milestone extracts it and moves Lake.Parquet, its first fork, onto Oxbow.
 2. **Waves.** `oxbow waves init`, `edit` and `adopt`, strict layering with adoption exceptions, the built-in
    strategies, and regenerated waves. Lake.Parquet's `RenameNamespace.cs` and `StripMembers.cs` become its local
    pack. Adoption starts with 27 exceptions across 16 changes.
-3. **`oxbow serve`.** The read-only web application, on the same library.
+3. **`oxbow serve`.** The read-only web application, on the same library: an ASP.NET JSON API and a React
+   interface built with `@rtkelly-labs/design-system`, embedded in the binary (decision 13).
 
 **Done when** Lake.Parquet rebaselines and releases with `oxbow` alone, and `eng/lake/Lake.Stack` is deleted
 from the fork.
