@@ -19,7 +19,8 @@ only code so far is the solution and `oxbow --version`. Start at [docs/index.md]
 - **Code** is `Oxbow.slnx`: `src/Oxbow` (the `oxbow` command, native AOT and a `dotnet tool`), `src/Oxbow.Core`
   (the library), `src/Oxbow.Toml`, `eng/DocsCheck` (the document checks), and a test project for each under
   `tests/`. Package versions are in `Directory.Packages.props`; build settings in `Directory.Build.props`.
-  Warnings are errors.
+  Warnings are errors. The command's behaviour is Gherkin features in `tests/Oxbow.Tests/Features/`, run by
+  Reqnroll (decision 24); its output is plain under an agent, or with `--plain` (decision 23).
 - Root keeps `README.md`, `LICENSE`, this file, the solution and its build files, and tool configuration.
   Community files (contributing, AI policy, code of conduct, security) are in `docs/`, where GitHub also finds
   them.

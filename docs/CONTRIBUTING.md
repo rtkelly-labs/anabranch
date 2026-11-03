@@ -28,7 +28,8 @@ with what is decided and why, and a line in [log.md](log.md). The code follows o
 2. Keep history linear: rebase on `main`, never merge it in.
 3. Write commit subjects and pull request titles as [Conventional Commits](https://www.conventionalcommits.org)
    (`feat(waves): record adoption exceptions`); release notes come from them.
-4. Prove it: a test that fails without the change, run as CI runs it (`dotnet test`). A performance claim needs
+4. Prove it: a test that fails without the change, run as CI runs it (`dotnet test`). A change to what a
+   command does is a scenario in `tests/Oxbow.Tests/Features/`. A performance claim needs
    BenchmarkDotNet numbers.
 5. Update the documents the change affects, and their frontmatter, in the same pull request.
 6. Fill in the pull request template. Pull requests are squash-merged.
