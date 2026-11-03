@@ -57,6 +57,9 @@ internal static class Output
             ColorSystem = style == OutputStyle.Plain ? ColorSystemSupport.NoColors : ColorSystemSupport.Standard,
             Interactive = style == OutputStyle.Plain ? InteractionSupport.No : InteractionSupport.Detect,
             Out = new AnsiConsoleOutput(writer),
+
+            // Spectre's CI enrichers turn ANSI back on under GitHub Actions and others; Choose has decided already.
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
         });
 
     private static bool IsSet(string? value) =>
