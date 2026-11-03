@@ -27,3 +27,18 @@ Why: once order comes from dependencies, a creation number says nothing about wh
 An ASP.NET application, built on the same library as the command line, shows the stack, each change and its
 versions across releases, reading the repository directly.
 
+## 4. The web application is `oxbow serve`: local and read-only first (3 November 2026)
+
+`oxbow serve` runs the web application against the clone it is started in, from the same binary and library as
+the command line, reading records and refs directly with git as the only store. It shows the stack, each change
+and its versions, releases and backups. It changes nothing; rewriting stays in the command line, where backups
+and checks guard it. A static export for CI to publish, and actions in the application, may follow.
+
+## 5. Changes are managed in waves (3 November 2026)
+
+Changes belong to waves, from fixes outwards to the most aggressive changes; a change may depend only on its own
+wave or an inner one, and the stack is applied wave by wave. Outer waves whose changes are a tool's output are
+regenerated from a recipe at each rebaseline rather than replayed. See [waves.md](waves.md).
+
+Why: conflict and upstream value both follow how aggressive a change is. Layering by it keeps the fixes that
+matter most cheap to carry, and stops formatting or renames from conflicting on every rebaseline.
