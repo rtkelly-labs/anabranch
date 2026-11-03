@@ -80,3 +80,11 @@ three alike. This refines decision 8.
 
 Why: a maintainer of several forks builds tools that are reusable to them but too specific for Oxbow; copying
 them into each fork as local packs would let them drift.
+
+## 10. `oxbow.toml` for the high-level configuration, detail under `oxbow/` (3 November 2026)
+
+A fork's high-level configuration (upstream, cadence, prefix, waves, packs) is `oxbow.toml` at the repository
+root. Records are `changes/<slug>.md`. Anything that grows with the stack (adoption exceptions, local packs and
+their data) lives under `oxbow/`. All of it is committed on the stack. See [configuration.md](configuration.md).
+
+Why: one short file says what the fork is and how it is run; keeping bulky detail out of it keeps it readable.
