@@ -154,3 +154,12 @@ and `oxbow rebaseline --continue` resumes from that point (`--abort` restores th
 Why: upstream and other people fix the same problems independently, sometimes better; replaying the fork's
 change over theirs would hide that and carry a change upstream no longer needs. The test that proves a change
 is also what detects that it is no longer needed.
+
+## 17. Agents drive Oxbow through `--json`, `oxbow next`, a generated `AGENTS.md` section and a skill (3 November 2026)
+
+Every command takes `--json`, with published schemas; `oxbow next` lists what needs doing with the command for
+each; `oxbow init` writes a section of the fork's `AGENTS.md` that `oxbow check` keeps in step; Oxbow ships a
+skill for its workflow. See [agents.md](agents.md).
+
+Why: hand-written instructions for agents drift (Lake.Parquet's `AGENTS.md` describes a port that does not
+exist); structured output and generated, checked instructions do not.
