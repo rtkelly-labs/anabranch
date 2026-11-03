@@ -47,6 +47,34 @@ rename) is shipped as a **strategy pack**: an executable, pinned like any tool, 
 A plain command needs no pack; a pack adds discovery and parameter checking. Oxbow ships packs for the
 languages its first forks use, starting with C#.
 
+### Any language, any toolchain
+
+The protocol is arguments, JSON files and an exit code, so a pack can be written in anything, and its language
+need not be the fork's: a .NET fork may use a Python pack, and a Python fork a Roslyn one. The fork's
+configuration declares each pack with the command that runs it and the toolchain it needs:
+
+```toml
+[packs.lake]
+run = ["dotnet", "run", "eng/oxbow/LakePack.cs", "--"]
+toolchain = { dotnet = "10.0.100" }
+
+[packs.docstrings]
+run = ["uv", "run", "tools/docstrings.py"]
+toolchain = { python = "3.13", uv = "0.9" }
+```
+
+Oxbow runs every pack and every command recipe through mise (`mise exec`), which installs the declared
+toolchain versions on first use on Windows, macOS and Linux. A pack therefore needs nothing installed beyond
+Oxbow and mise, and runs with the same toolchain on every machine and in CI.
+
+### Local and published packs
+
+- **Local packs** live in the fork's repository and are versioned with the stack: a pack and the changes whose
+  recipes use it change in the same commit. Fork-specific strategies start here, as Lake.Parquet's
+  `StripMembers.cs` and `RenameNamespace.cs` would, with `describe` added.
+- **Published packs** are released on their own and pinned by version, like any tool. A strategy becomes one
+  when a second fork needs it.
+
 ## Setting up
 
 `oxbow waves init` detects the ecosystems in the repository (`*.csproj`, `pyproject.toml`, `package.json`,

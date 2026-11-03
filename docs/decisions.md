@@ -61,3 +61,13 @@ every recipe is scoped by globs and proven deterministic by `oxbow verify`. See 
 
 Why: forks are in many languages and some edits only one language's tools can make. Tiers keep the common cases
 portable and the specific ones possible, and pinning makes a recipe give the same result on every machine.
+
+## 8. Strategy packs in any language, local or published, run through mise (3 November 2026)
+
+A strategy pack may be written in any language with any toolchain. The fork's configuration declares each pack's
+command and toolchain versions, and Oxbow runs it through `mise exec`, which installs those versions on every
+platform. Packs may live in the fork's repository, versioned with the stack, or be published and pinned.
+
+Why: the strategies a fork needs most are often specific to it and written in whatever its maintainers know
+best, not in the fork's language. Declaring the toolchain keeps them reproducible without making them
+published products.
