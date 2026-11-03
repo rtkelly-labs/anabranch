@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver", ":semanticCommits"],
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "packageRules": [
+    { "matchManagers": ["github-actions"], "semanticCommitType": "ci", "semanticCommitScope": "" },
+    { "matchManagers": ["nuget"], "semanticCommitType": "build", "semanticCommitScope": "deps", "groupName": "NuGet packages" }
+  ]
+}

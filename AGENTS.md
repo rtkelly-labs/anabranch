@@ -40,7 +40,7 @@ pnpm dlx @ls-lint/ls-lint                      # file names; bans shell scripts 
 CI (`.github/workflows/`) runs all of these on every pull request, on Windows, Linux and macOS. The required
 checks are `build`, which passes only when every CI job does, and `pr-title`, which holds the title to Conventional
 Commits because it becomes the squashed commit's subject. Actions are pinned to commit SHAs with the version in a
-comment; Dependabot updates them.
+comment; Renovate (`.github/renovate.json`) updates them and the NuGet packages, a week after each release.
 
 Scripts are C# files run with `dotnet run <script>.cs`; there are no shell scripts. Estate conventions are
 checked from a rig checkout (`C:\code\personal\rig`) with `uv run repo-governance audit <path>` and
