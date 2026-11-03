@@ -90,3 +90,12 @@ data live in `oxbow/packs/`. All of it is committed on the stack. See [configura
 
 Why: one short file says what the fork is and how it is run. Markdown with schema-checked frontmatter makes the
 detail both data and documentation, read the same way by people, agents and Oxbow.
+
+## 11. A source-generated TOML library, maintained with Oxbow (3 November 2026)
+
+`oxbow.toml` is read by a TOML library maintained alongside Oxbow, binding TOML to typed classes through a source
+generator so that it works under native AOT. It starts as a project in Oxbow's repository and may be published
+on its own.
+
+Why: native AOT (decision 1) rules out reflection-based binding, and owning the library costs little next to
+the source generators already being built for Parquet and Arrow. JSON with comments was the fallback.

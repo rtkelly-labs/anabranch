@@ -60,5 +60,5 @@ run = ["dotnet", "run", "oxbow/packs/LakePack.cs", "--"]
 toolchain = { dotnet = "10.0.100" }
 ```
 
-Before building on TOML, check that a maintained parser works under native AOT (decision 1); if none does,
-JSON with comments through `System.Text.Json` is the fallback.
+`oxbow.toml` is read by a TOML library maintained with Oxbow: a source generator binds the file to typed
+configuration classes at compile time, so it needs no reflection and works under native AOT (decision 11).
