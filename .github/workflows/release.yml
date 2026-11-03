@@ -1,5 +1,6 @@
 # A tag vX.Y.Z builds the native binaries and the Oxbow dotnet tool, and makes a GitHub release with notes from
-# git-cliff. The tag must match <VersionPrefix> in Directory.Build.props. Run it by hand to build everything
+# git-cliff. The tag must match <VersionPrefix> in Directory.Build.props, optionally with a prerelease suffix
+# (v0.0.1-alpha.1), which becomes the version of everything built. Run it by hand to build everything
 # without releasing. Packages go to NuGet, by trusted publishing, only when the repository variable NUGET_PUBLISH
 # is 'true' and NUGET_USER names the nuget.org account whose trusted publishing policy allows this workflow.
 name: release
@@ -37,9 +38,14 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
         run: |
           version=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)
-          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
-            echo "::error::Tag $REF_NAME does not match VersionPrefix $version in Directory.Build.props."
-            exit 1
+          if [ "$REF_TYPE" = tag ]; then
+            case "$REF_NAME" in
+              "v$version" | "v$version"-[0-9A-Za-z]*) version=${REF_NAME#v} ;;
+              *)
+                echo "::error::Tag $REF_NAME does not match VersionPrefix $version in Directory.Build.props."
+                exit 1
+                ;;
+            esac
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
@@ -150,7 +156,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           prerelease=""
-          case "$VERSION" in 0.*) prerelease=--prerelease ;; esac
+          case "$VERSION" in 0.* | *-*) prerelease=--prerelease ;; esac
           gh release create "$TAG" artifacts/release/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Oxbow $VERSION" --notes-file artifacts/notes.md $prerelease
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0

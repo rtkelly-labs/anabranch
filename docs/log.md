@@ -33,3 +33,4 @@ generated:
 - Decision 23: System.CommandLine for arguments, Spectre.Console for output, plain under agents, CI and pipes,
   with `--plain` and `--rich`. Decision 24: the command's behaviour is specified as Reqnroll features.
 - CI runs on Windows and Linux; macOS only on a pull request labelled `regression` or a run by hand.
+- A release may be a prerelease tag such as `v0.0.1-alpha.1`; an agent pushes a tag only when the maintainer asks.
