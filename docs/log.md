@@ -29,3 +29,4 @@ generated:
 - Document checks: a frontmatter schema per `type`, a controlled list of types and tags, and a link and anchor
   check, in `eng/DocsCheck`. `status` is OKF's `draft`, `stable` or `deprecated`. The code of conduct gains
   its `generated` field.
+- Decision 22: central package management, updated by Renovate; Paket and Dependabot not chosen.
