@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The oxbow command: a native AOT binary per platform, and the Oxbow dotnet tool (decisions 1 and 21). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>oxbow</AssemblyName>
+    <RootNamespace>Oxbow</RootNamespace>
+    <PackageId>Oxbow</PackageId>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>oxbow</ToolCommandName>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Oxbow.Core\Oxbow.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Oxbow.Tests" />
+  </ItemGroup>
+</Project>
