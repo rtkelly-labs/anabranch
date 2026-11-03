@@ -1,11 +1,14 @@
 # Every check, on every pull request and on main. Branch protection requires two checks: `build` (below, which
-# passes only when every job here passes) and `pr-title` (pr-title.yml).
+# passes only when every job here that ran passed) and `pr-title` (pr-title.yml). macOS runners are scarce, so
+# the macOS job runs only on a pull request labelled `regression`, or when the workflow is run by hand.
 name: ci
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,33 +32,37 @@ jobs:
             rid: linux-x64
           - os: windows-latest
             rid: win-x64
-          - os: macos-latest
-            rid: osx-arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: $/.github/actions/dotnet
         with:
-          global-json-file: global.json
-      - run: dotnet tool restore && dotnet restore Oxbow.slnx
-      - run: dotnet build Oxbow.slnx -c Release --no-restore
-      - run: dotnet test --solution Oxbow.slnx -c Release --no-build
-      - name: Publish native AOT
-        run: dotnet publish src/Oxbow -c Release -r ${{ matrix.rid }} -o artifacts/publish
-      - name: Run the native binary
-        run: artifacts/publish/oxbow --version
+          rid: ${{ matrix.rid }}
       - name: Pack and run the dotnet tool
         if: matrix.rid == 'linux-x64'
+        shell: bash
         run: |
           dotnet pack src/Oxbow -c Release --no-build -o artifacts/package
           dotnet tool install Oxbow --tool-path artifacts/tool --source artifacts/package
           artifacts/tool/oxbow --version
+
+  macos:
+    name: dotnet (osx-arm64)
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || contains(github.event.pull_request.labels.*.name, 'regression')
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/dotnet
+        with:
+          rid: osx-arm64
 
   format:
     runs-on: ubuntu-latest
@@ -86,15 +93,15 @@ jobs:
 
   build:
     if: always()
-    needs: [dotnet, format, docs]
+    needs: [dotnet, macos, format, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every job passed
+      - name: Every job that ran passed
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "Results: $RESULTS"
           for result in $RESULTS; do
-            if [ "$result" != success ]; then exit 1; fi
+            case "$result" in success | skipped) ;; *) exit 1 ;; esac
           done

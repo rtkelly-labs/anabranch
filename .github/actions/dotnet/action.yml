@@ -1,0 +1,29 @@
+# Build, test, publish native AOT and run the binary for one runtime. ci.yml runs it on each platform, after checkout.
+name: dotnet
+description: Build, test, publish native AOT and run the oxbow binary.
+
+inputs:
+  rid:
+    description: The runtime identifier to publish for, such as linux-x64.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      with:
+        global-json-file: global.json
+    - shell: bash
+      run: dotnet tool restore && dotnet restore Oxbow.slnx
+    - shell: bash
+      run: dotnet build Oxbow.slnx -c Release --no-restore
+    - shell: bash
+      run: dotnet test --solution Oxbow.slnx -c Release --no-build
+    - name: Publish native AOT
+      shell: bash
+      env:
+        RID: ${{ inputs.rid }}
+      run: dotnet publish src/Oxbow -c Release -r "$RID" -o artifacts/publish
+    - name: Run the native binary
+      shell: bash
+      run: artifacts/publish/oxbow --version
