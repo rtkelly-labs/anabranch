@@ -71,3 +71,12 @@ platform. Packs may live in the fork's repository, versioned with the stack, or 
 Why: the strategies a fork needs most are often specific to it and written in whatever its maintainers know
 best, not in the fork's language. Declaring the toolchain keeps them reproducible without making them
 published products.
+
+## 9. Packs come from Oxbow, from maintainers, or from the fork itself (3 November 2026)
+
+Between Oxbow's own packs and a fork's local ones sits a maintainer pack: a maintainer's or organisation's
+opinionated strategies, shared across the forks they run, published and pinned like any tool. Oxbow treats all
+three alike. This refines decision 8.
+
+Why: a maintainer of several forks builds tools that are reusable to them but too specific for Oxbow; copying
+them into each fork as local packs would let them drift.

@@ -67,13 +67,18 @@ Oxbow runs every pack and every command recipe through mise (`mise exec`), which
 toolchain versions on first use on Windows, macOS and Linux. A pack therefore needs nothing installed beyond
 Oxbow and mise, and runs with the same toolchain on every machine and in CI.
 
-### Local and published packs
+### Where packs come from
 
-- **Local packs** live in the fork's repository and are versioned with the stack: a pack and the changes whose
-  recipes use it change in the same commit. Fork-specific strategies start here, as Lake.Parquet's
-  `StripMembers.cs` and `RenameNamespace.cs` would, with `describe` added.
-- **Published packs** are released on their own and pinned by version, like any tool. A strategy becomes one
-  when a second fork needs it.
+| Source | Who writes it | What goes in it | How a fork gets it |
+|---|---|---|---|
+| **Oxbow's packs** | Oxbow | Strategies general enough for any fork in a language (a Roslyn C# pack) | Pinned by version |
+| **Maintainer packs** | A maintainer or organisation, for the forks they run | Opinionated strategies they find useful across their own forks but that are not abstract enough for Oxbow | Pinned by version, from their own repository or package feed |
+| **Local packs** | A fork's maintainers | Strategies only this fork needs | In the fork's repository, versioned with the stack |
+
+A pack and the changes whose recipes use it change in the same commit when it is local. A strategy usually starts
+local, as Lake.Parquet's `StripMembers.cs` and `RenameNamespace.cs` would (with `describe` added), moves to a
+maintainer pack when a second fork of the same maintainer needs it, and into Oxbow's packs only once it is
+general. Oxbow treats all three the same way: a declared command, a declared toolchain, the same protocol.
 
 ## Setting up
 
