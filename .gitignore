@@ -4,6 +4,7 @@ obj/
 artifacts/
 TestResults/
 *.binlog
+*.feature.cs
 *.user
 *.suo
 .vs/

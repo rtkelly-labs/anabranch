@@ -1,0 +1,69 @@
+using Spectre.Console;
+
+namespace Oxbow;
+
+/// <summary>How a stream is written: styled for a person at a terminal, or plain for agents, CI and pipes.</summary>
+internal enum OutputStyle
+{
+    Rich,
+    Plain,
+}
+
+/// <summary>Where the command is running: its environment, and whether each stream is redirected.</summary>
+internal sealed record Terminal(Func<string, string?> Environment, bool OutputRedirected, bool ErrorRedirected)
+{
+    public static Terminal Current { get; } = new(
+        System.Environment.GetEnvironmentVariable,
+        Console.IsOutputRedirected,
+        Console.IsErrorRedirected);
+}
+
+/// <summary>Chooses the output style and creates the consoles that write in it (decision 23).</summary>
+internal static class Output
+{
+    // There is no single standard yet. AI_AGENT (Vercel's detect-agent) and AGENT (proposed for agents.md) name
+    // any agent; the rest are set by particular tools.
+    private static readonly string[] AgentVariables =
+        ["AI_AGENT", "AGENT", "CLAUDECODE", "GEMINI_CLI", "CODEX_SANDBOX", "CODEX_THREAD_ID", "CURSOR_AGENT"];
+
+    /// <summary>
+    /// <c>--plain</c> or <c>--rich</c> decide if given. Otherwise output is plain under an agent, in CI, with
+    /// <c>NO_COLOR</c> or <c>TERM=dumb</c>, or when the stream is redirected, and rich at a terminal.
+    /// </summary>
+    public static OutputStyle Choose(bool plain, bool rich, Func<string, string?> environment, bool redirected)
+    {
+        if (plain)
+        {
+            return OutputStyle.Plain;
+        }
+
+        if (rich)
+        {
+            return OutputStyle.Rich;
+        }
+
+        var quiet = AgentVariables.Any(name => IsSet(environment(name)))
+            || IsSet(environment("CI"))
+            || !string.IsNullOrEmpty(environment("NO_COLOR"))
+            || string.Equals(environment("TERM"), "dumb", StringComparison.Ordinal)
+            || redirected;
+        return quiet ? OutputStyle.Plain : OutputStyle.Rich;
+    }
+
+    public static IAnsiConsole Console(TextWriter writer, OutputStyle style) =>
+        AnsiConsole.Create(new AnsiConsoleSettings
+        {
+            Ansi = style == OutputStyle.Plain ? AnsiSupport.No : AnsiSupport.Yes,
+            ColorSystem = style == OutputStyle.Plain ? ColorSystemSupport.NoColors : ColorSystemSupport.Standard,
+            Interactive = style == OutputStyle.Plain ? InteractionSupport.No : InteractionSupport.Detect,
+            Out = new AnsiConsoleOutput(writer),
+
+            // Spectre's CI enrichers turn ANSI back on under GitHub Actions and others; Choose has decided already.
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
+        });
+
+    private static bool IsSet(string? value) =>
+        !string.IsNullOrEmpty(value)
+        && value != "0"
+        && !string.Equals(value, "false", StringComparison.OrdinalIgnoreCase);
+}
