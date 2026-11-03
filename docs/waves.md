@@ -49,7 +49,7 @@ waves sit next to each other.
 
 Lake.Parquet's dependencies were recorded as "comes after", not as waves, and 27 of them point outwards across
 16 changes: an inner change built on an outer one. Most are a fix or type change written after a feature or
-optimisation touched the same lines (`half_time_types` alone depends on 12 outer changes; `writer_double_dispose`,
+optimisation touched the same lines (`half_time_types` alone depends on 10 outer changes; `writer_double_dispose`,
 `decimal_scale_enforced` and `wall_clock_timestamps` on `page_index_write`). Adopting waves means re-making those
 16 on the inner code, which is the point: an inner change that does not lean on outer ones can go upstream alone.
 
