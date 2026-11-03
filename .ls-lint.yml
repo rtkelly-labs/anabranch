@@ -1,0 +1,61 @@
+# File names, and the estate-wide ban on shell scripts: scripts are .cs files run with `dotnet run`.
+# Exceptions must be listed in `ignore:` below.
+
+ls:
+  .sh: exists:0
+  .bash: exists:0
+  .zsh: exists:0
+  .ps1: exists:0
+  .psm1: exists:0
+  .cmd: exists:0
+  .bat: exists:0
+  "**":
+    .sh: exists:0
+    .bash: exists:0
+    .zsh: exists:0
+    .ps1: exists:0
+    .psm1: exists:0
+    .cmd: exists:0
+    .bat: exists:0
+  docs/decisions:
+    .md: regex:[0-9]{4}-[a-z0-9-]+ | regex:index
+  docs/design:
+    .md: kebab-case
+  scripts:
+    .dir: regex:.*
+    .md: regex:.*
+    .json: regex:.*
+    .yml: regex:.*
+    .yaml: regex:.*
+    .toml: regex:.*
+    .xml: regex:.*
+    .txt: regex:.*
+    .cs: regex:.*
+    .fsx: regex:.*
+    .py: exists:0
+    .*: exists:0
+  "scripts/**":
+    .dir: regex:.*
+    .md: regex:.*
+    .json: regex:.*
+    .yml: regex:.*
+    .yaml: regex:.*
+    .toml: regex:.*
+    .xml: regex:.*
+    .txt: regex:.*
+    .cs: regex:.*
+    .fsx: regex:.*
+    .py: exists:0
+    .*: exists:0
+
+ignore:
+  - .git
+  - node_modules
+  - "**/node_modules"
+  - temp
+  - .temp
+  - "**/temp"
+  - .worktrees
+  - artifacts
+  - "**/bin"
+  - "**/obj"

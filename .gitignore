@@ -1,10 +1,23 @@
+# .NET
 bin/
 obj/
 artifacts/
 TestResults/
+*.binlog
 *.user
+*.suo
 .vs/
 .idea/
+
+# Node, for ls-lint and the web application later
 node_modules/
 dist/
+
+# Local scratch, worktrees and task notes
+temp/
+.temp/
+/.worktrees/
+TODO.md
+todo.md
+
 .DS_Store

@@ -72,11 +72,9 @@ description = "Output or reading that disagrees with the spec or the reference i
 [[waves]]
 name = "fork_identity"
 apply = "regenerate"
-
-[packs.lake]
-run = ["dotnet", "run", "oxbow/packs/LakePack.cs", "--"]
-toolchain = { dotnet = "10.0.100" }
 ```
+
+Packs are declared under `[packs]`, as [recipes.md](recipes.md#strategy-packs) shows.
 
 `oxbow.toml` is read by a TOML library maintained with Oxbow: a source generator binds the file to typed
 configuration classes at compile time, so it needs no reflection and works under native AOT (decision 11).
