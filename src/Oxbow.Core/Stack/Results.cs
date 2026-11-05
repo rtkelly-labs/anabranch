@@ -34,7 +34,7 @@ public sealed record StackResult(Fork? Stack, Refusal? Refusal)
 {
     public static StackResult Accepted(Fork stack) => new(stack, null);
 
-    public static StackResult Refused(RefusalKind kind, params IEnumerable<string> names) =>
+    public static StackResult Refused(RefusalKind kind, params ReadOnlySpan<string> names) =>
         new(null, new Refusal(kind, [.. names]));
 }
 

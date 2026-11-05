@@ -86,7 +86,7 @@ public sealed class Fork
         {
             var dependents = Dependents();
             var toSlug = Reachable(slug, c => dependents[c]);
-            return StackResult.Refused(RefusalKind.Cycle, fromDependency.Intersect(toSlug).Order(StringComparer.Ordinal));
+            return StackResult.Refused(RefusalKind.Cycle, [.. fromDependency.Intersect(toSlug).Order(StringComparer.Ordinal)]);
         }
         return StackResult.Accepted(new(Upstream, Changes.SetItem(slug, change with { DependsOn = change.DependsOn.Add(dependency) })));
     }
@@ -114,7 +114,7 @@ public sealed class Fork
         var dependents = Dependents()[slug];
         if (dependents.Count > 0)
         {
-            return StackResult.Refused(RefusalKind.HasDependents, dependents.Order(StringComparer.Ordinal));
+            return StackResult.Refused(RefusalKind.HasDependents, [.. dependents.Order(StringComparer.Ordinal)]);
         }
         return StackResult.Accepted(new(Upstream, Changes.Remove(slug)));
     }
