@@ -149,15 +149,27 @@ public sealed class Fork
     public ApplyResult Apply() => ApplyTo(Upstream, Order());
 
     /// <summary>
-    /// Moves the stack onto a new upstream. A change whose every edit upstream already has is retired first, and
-    /// dropped from the dependencies of the changes after it. The rest are replayed in order; at the first that does
-    /// not apply the rebaseline stops and the stack is unchanged.
+    /// Moves the stack onto a new upstream. A change upstream has taken in is retired first, and dropped from the
+    /// dependencies of the changes after it: it is the first in the stack to edit each of its files, and each edit goes
+    /// from the old upstream to the new one. Matching the new upstream alone is not enough, since a revert, or a later
+    /// change on the same file, also ends where upstream already is. The rest are replayed in order; at the first that
+    /// does not apply the rebaseline stops and the stack is unchanged.
     /// </summary>
     public RebaselineResult Rebaseline(Tree upstream)
     {
         ArgumentNullException.ThrowIfNull(upstream);
-        var order = Order();
-        var retired = order.Where(s => Changes[s].Edits.All(e => upstream[e.Path] == e.After)).ToImmutableArray();
+        var touched = new HashSet<string>(StringComparer.Ordinal);
+        var taken = ImmutableArray.CreateBuilder<string>();
+        foreach (var slug in Order())
+        {
+            var edits = Changes[slug].Edits;
+            if (edits.All(e => !touched.Contains(e.Path) && Upstream[e.Path] == e.Before && upstream[e.Path] == e.After))
+            {
+                taken.Add(slug);
+            }
+            touched.UnionWith(edits.Select(e => e.Path));
+        }
+        var retired = taken.ToImmutable();
         var kept = Changes.RemoveRange(retired);
         foreach (var change in kept.Values)
         {

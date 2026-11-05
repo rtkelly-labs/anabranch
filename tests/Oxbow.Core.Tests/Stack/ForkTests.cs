@@ -187,6 +187,17 @@ public sealed class ForkTests
     }
 
     [TestMethod]
+    public void RebaselineKeepsARevertOfAnEarlierChange()
+    {
+        var stack = Build(Make("add_feature", "a.cs", "a0", "a1"), Make("revert_feature", "a.cs", "a1", "a0", dependsOn: "add_feature"));
+
+        var result = stack.Rebaseline(Upstream);
+
+        Assert.IsEmpty(result.Retired);
+        Assert.AreEqual(stack.Apply().Tree, result.Stack?.Apply().Tree);
+    }
+
+    [TestMethod]
     public void RebaselineStopsAtAConflict()
     {
         var stack = Build(Make("one_two_three", "a.cs", "a0", "a1"));

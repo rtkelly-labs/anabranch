@@ -157,10 +157,23 @@ sealed class StackModel
         return new ApplyResult(tree, null, null);
     }
 
-    /// <summary>Retires what upstream already has, replays the rest, and restores everything if one does not apply.</summary>
+    /// <summary>
+    /// Retires the changes upstream took in (the first to edit each of their files, and each edit goes from the old
+    /// upstream to the new one), replays the rest, and restores everything if one does not apply.
+    /// </summary>
     public (List<string> Retired, string? StoppedSlug, string? StoppedPath) Rebaseline(Tree upstream)
     {
-        var retired = Order().Where(s => changes[s].Edits.All(e => upstream[e.Path] == e.After)).ToList();
+        var retired = new List<string>();
+        var touched = new List<string>();
+        foreach (var slug in Order())
+        {
+            var edits = changes[slug].Edits;
+            if (edits.All(e => !touched.Contains(e.Path) && Upstream[e.Path] == e.Before && upstream[e.Path] == e.After))
+            {
+                retired.Add(slug);
+            }
+            touched.AddRange(edits.Select(e => e.Path));
+        }
         var saved = (Upstream, changes);
         changes = changes.Values
             .Where(c => !retired.Contains(c.Slug))
