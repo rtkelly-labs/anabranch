@@ -1,0 +1,61 @@
+# A long run of the property tests in Oxbow.Core.Tests: 10,000 sequences per property instead of the 100 the
+# required `build` check runs. It is not a required check: it runs weekly, by hand, or on a pull request labelled
+# `properties` (when the label is added, and on each push while it stays). A failure prints CsCheck's seed, which
+# reproduces it with `CsCheck_Seed`; the seed also goes to the job summary.
+name: properties
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: properties-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  long-run:
+    if: >-
+      github.event_name == 'schedule'
+      || github.event_name == 'workflow_dispatch'
+      || (github.event.action == 'labeled' && github.event.label.name == 'properties')
+      || (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'properties'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CsCheck_Iter: 10000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore && dotnet restore Oxbow.slnx
+      - name: Property tests, 10,000 sequences each
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet test --project tests/Oxbow.Core.Tests/Oxbow.Core.Tests.csproj -c Release 2>&1 | tee test-output.txt
+      - name: Seed of a failure
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "### Failing seeds"
+            echo
+            echo "Rerun with \`CsCheck_Seed=<seed>\` to reproduce."
+            echo
+            echo '```'
+            grep -i -A2 "seed" test-output.txt || echo "No seed in the output."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
