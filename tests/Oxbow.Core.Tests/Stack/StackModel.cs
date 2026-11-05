@@ -24,6 +24,8 @@ sealed class StackModel
 
     public IReadOnlyList<Edit> EditsOf(string slug) => changes[slug].Edits;
 
+    public int WaveOf(string slug) => changes[slug].Wave;
+
     public Refusal? Add(Change change)
     {
         if (changes.ContainsKey(change.Slug))

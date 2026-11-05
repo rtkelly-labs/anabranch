@@ -11,7 +11,8 @@ abstract record Operation;
 
 /// <summary>
 /// Adds a change whose edits start from the top of the stack, as a change recorded on the fork would. Its
-/// dependencies are taken from the last few changes in the order, so dependency chains grow.
+/// dependencies are taken from the last few changes in the order, so dependency chains grow. Wave 0 stands for the
+/// outermost wave of its dependencies, so chains often stay in one wave, where a dependency can close a cycle.
 /// </summary>
 sealed record AddOperation(int Slug, int Wave, int Group, int[] DependsOn, (int Path, int Content)[] Edits) : Operation
 {
@@ -19,11 +20,13 @@ sealed record AddOperation(int Slug, int Wave, int Group, int[] DependsOn, (int 
     {
         var slugs = model.Order();
         var top = model.Apply().Tree ?? model.Upstream;
+        string[] dependsOn = [.. DependsOn.Select(d => slugs.Count == 0 ? StackGen.Slugs[d % StackGen.Slugs.Length] : slugs[^(1 + (d % Math.Min(slugs.Count, StackGen.Tail)))])];
+        var wave = Wave > 0 ? Wave : dependsOn.Where(model.Slugs.Contains).Select(model.WaveOf).Append(1).Max();
         return new Change(
             StackGen.Slugs[Slug],
-            Wave,
+            wave,
             StackGen.Groups[Group],
-            [.. DependsOn.Select(d => slugs.Count == 0 ? StackGen.Slugs[d % StackGen.Slugs.Length] : slugs[^(1 + (d % Math.Min(slugs.Count, StackGen.Tail)))])],
+            [.. dependsOn],
             [.. Edits.Select(e => new Edit(StackGen.Paths[e.Path], top[StackGen.Paths[e.Path]], StackGen.Contents[e.Content]))]);
     }
 
@@ -34,7 +37,8 @@ sealed record AddOperation(int Slug, int Wave, int Group, int[] DependsOn, (int 
 
 /// <summary>
 /// Makes one existing change depend on another, which reorders the stack or is refused. Half the time the dependency
-/// is one of the change's own dependents, near or far, so the new dependency closes a cycle.
+/// is one of the change's own dependents, near or far, and in its wave when one is, so the new dependency closes a
+/// cycle.
 /// </summary>
 sealed record AddDependencyOperation(int Slug, int Dependency) : Operation
 {
@@ -43,7 +47,9 @@ sealed record AddDependencyOperation(int Slug, int Dependency) : Operation
         var slug = StackGen.Existing(model, Slug);
         if (Dependency % 2 == 0)
         {
-            var dependents = StackGen.DependentsOf(model, slug);
+            var all = StackGen.DependentsOf(model, slug);
+            var inWave = all.Where(d => model.WaveOf(d) == model.WaveOf(slug)).ToList();
+            var dependents = inWave.Count > 0 ? inWave : all;
             if (dependents.Count > 0)
             {
                 return (slug, dependents[Dependency / 2 % dependents.Count]);
@@ -69,9 +75,21 @@ sealed record RemoveDependencyOperation(int Slug, int Dependency) : Operation
     }
 }
 
+/// <summary>Retires a change; half the time one that others depend on, which is refused and names them.</summary>
 sealed record RetireOperation(int Slug) : Operation
 {
-    public string Resolve(StackModel model) => StackGen.Existing(model, Slug);
+    public string Resolve(StackModel model)
+    {
+        if (Slug % 2 == 0)
+        {
+            var depended = model.Order().Where(s => model.Slugs.Any(o => model.DependenciesOf(o).Contains(s))).ToList();
+            if (depended.Count > 0)
+            {
+                return depended[Slug / 2 % depended.Count];
+            }
+        }
+        return StackGen.Existing(model, Slug);
+    }
 }
 
 /// <summary>Moves to a new upstream: the old one with some files changed, and sometimes with one change taken in.</summary>
@@ -155,7 +173,7 @@ static class StackGen
     });
 
     public static readonly Gen<Operation> Add = Gen.Select(
-        Gen.Int[0, Slugs.Length - 1], Gen.Int[1, 3], Gen.Int[0, Groups.Length - 1], Gen.Int[0, 99].Array[0, 2], FileEdit.Array[0, 2],
+        Gen.Int[0, Slugs.Length - 1], Gen.Int[0, 3], Gen.Int[0, Groups.Length - 1], Gen.Int[0, 99].Array[0, 2], FileEdit.Array[0, 2],
         (slug, wave, group, dependsOn, edits) => (Operation)new AddOperation(slug, wave, group, dependsOn, edits));
 
     /// <summary>
