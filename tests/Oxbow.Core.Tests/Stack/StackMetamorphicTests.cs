@@ -52,6 +52,15 @@ public sealed class StackMetamorphicTests
         return new Built(fork, firstToEdit);
     }
 
+    /// <summary>Two stacks are the same when they have the same upstream and the same changes in the same order.</summary>
+    static void AssertSame(Fork expected, Fork actual, string message)
+    {
+        Assert.AreEqual(expected.Upstream, actual.Upstream, $"{message}: upstream");
+        Assert.AreEqual(string.Join(", ", expected.Order()), string.Join(", ", actual.Order()), $"{message}: order");
+        Assert.AreEqual(
+            string.Join("\n", expected.Changes.Values), string.Join("\n", actual.Changes.Values), $"{message}: changes");
+    }
+
     static string Print(Tree upstream, Spec[] specs) =>
         $"upstream {upstream}\n" + string.Join("\n", specs.Select((s, i) =>
             $"  {i + 1}. wave {s.Wave}, {StackGen.Groups[s.Group]}: " +
@@ -109,4 +118,73 @@ public sealed class StackMetamorphicTests
                     Assert.AreEqual(built.Fork.Apply().Tree, result.Stack.Apply().Tree, $"took in {absorbed}, retired {string.Join(", ", result.Retired)}");
                 },
                 print: t => $"{Print(t.Item1.Upstream, t.Item1.Specs)}\nupstream takes in change {t.Item2}");
+
+    /// <summary>Adding a change on top of the stack and then retiring it gives back the stack it was added to.</summary>
+    [TestMethod]
+    public void AddingAChangeAndRetiringItChangesNothing() =>
+        Gen.Select(StackGen.Upstream, Specs.Array[2, StackGen.Slugs.Length])
+            .Sample(
+                (upstream, specs) =>
+                {
+                    var before = Build(upstream, specs[..^1], StackGen.Slugs, StackGen.Groups).Fork;
+                    var after = Build(upstream, specs, StackGen.Slugs, StackGen.Groups).Fork;
+                    var retired = after.Retire(StackGen.Slugs[specs.Length - 1]);
+                    Assert.IsNotNull(retired.Stack, $"refused: {retired.Refusal}");
+                    AssertSame(before, retired.Stack, "retired the last change");
+                },
+                print: t => Print(t.Item1, t.Item2));
+
+    /// <summary>
+    /// Making a later change depend on an earlier one is always accepted, since the earlier one is in the same wave
+    /// or an inner one and cannot reach the later. It may reorder the stack, but it must leave the tree the same.
+    /// </summary>
+    [TestMethod]
+    public void AddingADependencyOnAnEarlierChangeLeavesTheTreeUnchanged() =>
+        Gen.Select(Stacks, Gen.Int[0, 99], Gen.Int[0, 99])
+            .Sample(
+                (stack, later, earlier) =>
+                {
+                    var fork = Build(stack.Upstream, stack.Specs, StackGen.Slugs, StackGen.Groups).Fork;
+                    var order = fork.Order();
+                    if (order.Length < 2)
+                    {
+                        return;
+                    }
+                    var to = 1 + (later % (order.Length - 1));
+                    var from = earlier % to;
+                    var result = fork.AddDependency(order[to], order[from]);
+                    if (result.Refusal?.Kind == RefusalKind.DependencyUnchanged)
+                    {
+                        return;
+                    }
+                    Assert.IsNotNull(result.Stack, $"{order[to]} after {order[from]} refused: {result.Refusal}");
+                    Assert.AreEqual(fork.Apply().Tree, result.Stack.Apply().Tree, $"{order[to]} after {order[from]}");
+                },
+                print: t => $"{Print(t.Item1.Upstream, t.Item1.Specs)}\nlater {t.Item2}, earlier {t.Item3}");
+
+    /// <summary>
+    /// Splitting a change that edits two files into two changes, one for each file, gives the same tree. The second
+    /// half depends on whatever last edited its file, as every change in a well-formed stack does.
+    /// </summary>
+    [TestMethod]
+    public void SplittingAChangeLeavesTheTreeUnchanged() =>
+        Gen.Select(StackGen.Upstream, Specs.Array[1, StackGen.Slugs.Length - 1], Gen.Int[0, 99])
+            .Sample(
+                (upstream, specs, pick) =>
+                {
+                    var splittable = Enumerable.Range(0, specs.Length)
+                        .Where(i => specs[i].Edits.DistinctBy(e => e.Path).Count() == 2)
+                        .ToList();
+                    if (splittable.Count == 0)
+                    {
+                        return;
+                    }
+                    var at = splittable[pick % splittable.Count];
+                    var (wave, group, edits) = (specs[at].Wave, specs[at].Group, specs[at].Edits);
+                    Spec[] split = [.. specs[..at], new(wave, group, [edits[0]]), new(wave, group, [edits[1]]), .. specs[(at + 1)..]];
+                    var whole = Build(upstream, specs, StackGen.Slugs, StackGen.Groups).Fork;
+                    var halves = Build(upstream, split, StackGen.Slugs, StackGen.Groups).Fork;
+                    Assert.AreEqual(whole.Apply().Tree, halves.Apply().Tree, $"split change {at + 1}");
+                },
+                print: t => $"{Print(t.Item1, t.Item2)}\nsplit {t.Item3}");
 }
