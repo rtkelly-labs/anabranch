@@ -202,7 +202,8 @@ public sealed class Fork
     static HashSet<string> Reachable(string start, Func<string, IEnumerable<string>> next)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal) { start };
-        var todo = new Queue<string>([start]);
+        var todo = new Queue<string>();
+        todo.Enqueue(start);
         while (todo.TryDequeue(out var current))
         {
             foreach (var other in next(current))
