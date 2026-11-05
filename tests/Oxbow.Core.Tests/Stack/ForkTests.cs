@@ -5,14 +5,14 @@ namespace Oxbow.Core.Tests.Stack;
 
 /// <summary>Example-based tests of the stack's rules: the baseline the property tests are measured against.</summary>
 [TestClass]
-public sealed class ChangeStackTests
+public sealed class ForkTests
 {
     static readonly Tree Upstream = Tree.Of([new("a.cs", "a0"), new("b.cs", "b0")]);
 
     static Change Make(string slug, string path, string? before, string? after, int wave = 1, string group = "g", string? dependsOn = null) =>
         new(slug, wave, group, dependsOn is null ? ImmutableArray<string>.Empty : [dependsOn], [new Edit(path, before, after)]);
 
-    static void AssertOrder(ChangeStack stack, params string[] expected) =>
+    static void AssertOrder(Fork stack, params string[] expected) =>
         CollectionAssert.AreEqual(expected, stack.Order().ToArray());
 
     static void AssertRefused(StackResult result, RefusalKind kind, params string[] names)
@@ -22,9 +22,9 @@ public sealed class ChangeStackTests
         CollectionAssert.AreEqual(names, result.Refusal!.Names.ToArray());
     }
 
-    static ChangeStack Build(params Change[] changes)
+    static Fork Build(params Change[] changes)
     {
-        var stack = ChangeStack.On(Upstream);
+        var stack = Fork.On(Upstream);
         foreach (var change in changes)
         {
             stack = stack.Add(change).Stack ?? throw new InvalidOperationException($"{change.Slug} was refused");
@@ -77,7 +77,7 @@ public sealed class ChangeStackTests
     [TestMethod]
     public void AnUnknownDependencyIsRefused()
     {
-        var result = ChangeStack.On(Upstream).Add(Make("one_two_three", "a.cs", "a0", "a1", dependsOn: "not_here_yet"));
+        var result = Fork.On(Upstream).Add(Make("one_two_three", "a.cs", "a0", "a1", dependsOn: "not_here_yet"));
 
         AssertRefused(result, RefusalKind.UnknownChange, "not_here_yet");
     }

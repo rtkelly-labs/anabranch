@@ -6,9 +6,9 @@ namespace Oxbow.Core.Stack;
 /// Upstream's tree and the changes recorded on it, held in memory and never mutated. Every operation returns a new
 /// stack or a refusal. The rules are those of docs/design/changes.md and docs/design/waves.md.
 /// </summary>
-public sealed class ChangeStack
+public sealed class Fork
 {
-    ChangeStack(Tree upstream, ImmutableSortedDictionary<string, Change> changes)
+    Fork(Tree upstream, ImmutableSortedDictionary<string, Change> changes)
     {
         Upstream = upstream;
         Changes = changes;
@@ -18,7 +18,7 @@ public sealed class ChangeStack
 
     public ImmutableSortedDictionary<string, Change> Changes { get; }
 
-    public static ChangeStack On(Tree upstream) =>
+    public static Fork On(Tree upstream) =>
         new(upstream, ImmutableSortedDictionary.Create<string, Change>(StringComparer.Ordinal));
 
     /// <summary>
@@ -163,7 +163,7 @@ public sealed class ChangeStack
         {
             kept = kept.SetItem(change.Slug, change with { DependsOn = change.DependsOn.RemoveRange(retired) });
         }
-        var rebased = new ChangeStack(upstream, kept);
+        var rebased = new Fork(upstream, kept);
         var replay = rebased.Apply();
         return replay.Tree is null
             ? new RebaselineResult(retired, null, replay.ConflictSlug, replay.ConflictPath)

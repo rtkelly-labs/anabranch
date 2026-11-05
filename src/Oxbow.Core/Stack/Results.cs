@@ -30,9 +30,9 @@ public sealed record Refusal(RefusalKind Kind, ImmutableArray<string> Names)
 }
 
 /// <summary>The stack after an operation, or why it was refused.</summary>
-public sealed record StackResult(ChangeStack? Stack, Refusal? Refusal)
+public sealed record StackResult(Fork? Stack, Refusal? Refusal)
 {
-    public static StackResult Accepted(ChangeStack stack) => new(stack, null);
+    public static StackResult Accepted(Fork stack) => new(stack, null);
 
     public static StackResult Refused(RefusalKind kind, params IEnumerable<string> names) =>
         new(null, new Refusal(kind, [.. names]));
@@ -48,4 +48,4 @@ public sealed record ApplyResult(Tree? Tree, string? ConflictSlug, string? Confl
 /// A rebaseline's outcome (docs/design/rebaselining.md): the changes upstream already has, which are retired, and
 /// either the stack on the new upstream or the change it stopped on.
 /// </summary>
-public sealed record RebaselineResult(ImmutableArray<string> Retired, ChangeStack? Stack, string? StoppedSlug, string? StoppedPath);
+public sealed record RebaselineResult(ImmutableArray<string> Retired, Fork? Stack, string? StoppedSlug, string? StoppedPath);
