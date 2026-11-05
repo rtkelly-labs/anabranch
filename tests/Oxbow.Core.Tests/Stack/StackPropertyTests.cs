@@ -5,18 +5,17 @@ namespace Oxbow.Core.Tests.Stack;
 
 /// <summary>
 /// Model-based stateful tests: random sequences of operations run against <see cref="Fork"/> and
-/// <see cref="StackModel"/>, which must agree after every step. The swarm test also switches some operations off for
-/// each sequence (Groce et al., "Swarm Testing", ISSTA 2012), so long runs of the remaining ones happen. The two tests
-/// run the same number of sequences, so their mutation kills can be compared.
+/// <see cref="StackModel"/>, which must agree after every step. Each sequence switches some operations off (Groce et
+/// al., "Swarm Testing", ISSTA 2012), so long runs of the remaining ones happen. Swarm killed every mutant that a test
+/// with all operations on killed, and more, so it is the only configuration.
 /// </summary>
 [TestClass]
 public sealed class StackPropertyTests
 {
+    /// <summary>Twice the default count, since this one test replaces two.</summary>
     [TestMethod]
-    public void TheStackAgreesWithTheModel() => StackGen.Scenarios(swarm: false).Sample(Run, print: StackGen.Describe);
-
-    [TestMethod]
-    public void TheStackAgreesWithTheModelUnderSwarm() => StackGen.Scenarios(swarm: true).Sample(Run, print: StackGen.Describe);
+    public void TheStackAgreesWithTheModel() =>
+        StackGen.Scenarios.Sample(Run, iter: global::CsCheck.Check.Iter * 2, print: StackGen.Describe);
 
     static void Run(Scenario scenario)
     {

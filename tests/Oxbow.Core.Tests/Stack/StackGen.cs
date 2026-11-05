@@ -9,7 +9,10 @@ namespace Oxbow.Core.Tests.Stack;
 /// </summary>
 abstract record Operation;
 
-/// <summary>Adds a change whose edits start from the top of the stack, as a change recorded on the fork would.</summary>
+/// <summary>
+/// Adds a change whose edits start from the top of the stack, as a change recorded on the fork would. Its
+/// dependencies are taken from the last few changes in the order, so dependency chains grow.
+/// </summary>
 sealed record AddOperation(int Slug, int Wave, int Group, int[] DependsOn, (int Path, int Content)[] Edits) : Operation
 {
     public Change Resolve(StackModel model)
@@ -20,7 +23,7 @@ sealed record AddOperation(int Slug, int Wave, int Group, int[] DependsOn, (int 
             StackGen.Slugs[Slug],
             Wave,
             StackGen.Groups[Group],
-            [.. DependsOn.Select(d => slugs.Count == 0 ? StackGen.Slugs[d % StackGen.Slugs.Length] : slugs[d % slugs.Count])],
+            [.. DependsOn.Select(d => slugs.Count == 0 ? StackGen.Slugs[d % StackGen.Slugs.Length] : slugs[^(1 + (d % Math.Min(slugs.Count, StackGen.Tail)))])],
             [.. Edits.Select(e => new Edit(StackGen.Paths[e.Path], top[StackGen.Paths[e.Path]], StackGen.Contents[e.Content]))]);
     }
 
@@ -29,11 +32,25 @@ sealed record AddOperation(int Slug, int Wave, int Group, int[] DependsOn, (int 
         $"edits [{string.Join(", ", Edits.Select(e => $"{StackGen.Paths[e.Path]}={StackGen.Contents[e.Content] ?? "-"}"))}])";
 }
 
-/// <summary>Makes one existing change depend on another, which reorders the stack or is refused.</summary>
+/// <summary>
+/// Makes one existing change depend on another, which reorders the stack or is refused. Half the time the dependency
+/// is one of the change's own dependents, near or far, so the new dependency closes a cycle.
+/// </summary>
 sealed record AddDependencyOperation(int Slug, int Dependency) : Operation
 {
-    public (string Slug, string Dependency) Resolve(StackModel model) =>
-        (StackGen.Existing(model, Slug), StackGen.Existing(model, Dependency));
+    public (string Slug, string Dependency) Resolve(StackModel model)
+    {
+        var slug = StackGen.Existing(model, Slug);
+        if (Dependency % 2 == 0)
+        {
+            var dependents = StackGen.DependentsOf(model, slug);
+            if (dependents.Count > 0)
+            {
+                return (slug, dependents[Dependency / 2 % dependents.Count]);
+            }
+        }
+        return (slug, StackGen.Existing(model, Dependency));
+    }
 }
 
 /// <summary>Removes one of the dependencies the stack has, when it has any.</summary>
@@ -94,6 +111,9 @@ static class StackGen
         "decimal_scale_fix", "writer_double_dispose", "aot_trim_safe", "stats_nan_order", "utf8_name_check",
     ];
 
+    /// <summary>How many of the last changes in the order a new change takes its dependencies from.</summary>
+    public const int Tail = 3;
+
     public static readonly string[] Groups = ["encodings", "schema", "statistics"];
 
     public static readonly string[] Paths = ["a.cs", "b.cs", "c.cs", "d.cs"];
@@ -105,6 +125,21 @@ static class StackGen
     {
         var slugs = model.Order();
         return slugs.Count == 0 ? Slugs[index % Slugs.Length] : slugs[index % slugs.Count];
+    }
+
+    /// <summary>Every change that depends on the given one, directly or through others, in the order.</summary>
+    public static List<string> DependentsOf(StackModel model, string slug)
+    {
+        var reached = new HashSet<string>(StringComparer.Ordinal) { slug };
+        var dependents = new List<string>();
+        foreach (var other in model.Order())
+        {
+            if (model.DependenciesOf(other).Any(reached.Contains) && reached.Add(other))
+            {
+                dependents.Add(other);
+            }
+        }
+        return dependents;
     }
 
     static readonly Gen<(int, int)> FileEdit = Gen.Select(Gen.Int[0, Paths.Length - 1], Gen.Int[0, Contents.Length - 1]);
@@ -123,7 +158,10 @@ static class StackGen
         Gen.Int[0, Slugs.Length - 1], Gen.Int[1, 3], Gen.Int[0, Groups.Length - 1], Gen.Int[0, 99].Array[0, 2], FileEdit.Array[0, 2],
         (slug, wave, group, dependsOn, edits) => (Operation)new AddOperation(slug, wave, group, dependsOn, edits));
 
-    /// <summary>The operations a swarm configuration can switch off; adding is always on.</summary>
+    /// <summary>
+    /// The operations a swarm configuration can switch off; adding is always on (Groce et al., "Swarm Testing",
+    /// ISSTA 2012).
+    /// </summary>
     static readonly Gen<Operation>[] Optional =
     [
         Gen.Select(Gen.Int[0, 99], Gen.Int[0, 99], (slug, dependency) => (Operation)new AddDependencyOperation(slug, dependency)),
@@ -132,9 +170,10 @@ static class StackGen
         Gen.Select(FileEdit.Array[0, 2], Gen.Int[0, 99], (edits, absorb) => (Operation)new RebaselineOperation(edits, absorb)),
     ];
 
-    public static Gen<Scenario> Scenarios(bool swarm) =>
+    /// <summary>A swarm configuration: each sequence switches a random subset of the optional operations off.</summary>
+    public static readonly Gen<Scenario> Scenarios =
         Upstream.SelectMany(
-            swarm ? Gen.Bool.Array[Optional.Length] : Gen.Const(Enumerable.Repeat(true, Optional.Length).ToArray()),
+            Gen.Bool.Array[Optional.Length],
             (upstream, enabled) =>
             {
                 IGen<Operation>[] operations = [Add, .. Optional.Where((_, i) => enabled[i])];
