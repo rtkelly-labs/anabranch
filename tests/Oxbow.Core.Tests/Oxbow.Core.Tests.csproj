@@ -2,4 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Oxbow.Core/Oxbow.Core.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
 </Project>

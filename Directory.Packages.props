@@ -9,6 +9,7 @@
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
   <ItemGroup Label="Tests">
+    <PackageVersion Include="CsCheck" Version="5.0.0" />
     <PackageVersion Include="MSTest" Version="4.4.1" />
     <PackageVersion Include="Reqnroll.MSTest" Version="3.3.4" />
   </ItemGroup>
