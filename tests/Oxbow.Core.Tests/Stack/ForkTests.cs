@@ -103,6 +103,38 @@ public sealed class ForkTests
     }
 
     [TestMethod]
+    public void ALongerCycleIsRefusedNamingEveryChangeInIt()
+    {
+        var stack = Build(
+            Make("cycle_one", "a.cs", "a0", "a1"),
+            Make("cycle_two", "a.cs", "a1", "a2", dependsOn: "cycle_one"),
+            Make("cycle_three", "a.cs", "a2", "a3", dependsOn: "cycle_two"));
+
+        var result = stack.AddDependency("cycle_one", "cycle_three");
+
+        AssertRefused(result, RefusalKind.Cycle, "cycle_one", "cycle_three", "cycle_two");
+    }
+
+    [TestMethod]
+    public void ADependencyOnAnUnknownChangeIsRefused()
+    {
+        var stack = Build(Make("abc_first_one", "a.cs", "a0", "a1"));
+
+        var result = stack.AddDependency("abc_first_one", "missing_one");
+
+        AssertRefused(result, RefusalKind.UnknownChange, "missing_one");
+    }
+
+    [TestMethod]
+    public void AChangeWithNoDependencyListIsAdded()
+    {
+        var result = Fork.On(Upstream).Add(new Change("no_list", 1, "g", default, [new Edit("a.cs", "a0", "a1")]));
+
+        Assert.IsNotNull(result.Stack);
+        Assert.IsEmpty(result.Stack.Changes["no_list"].DependsOn);
+    }
+
+    [TestMethod]
     public void AddingADependencyReorders()
     {
         var stack = Build(Make("abc_first_one", "a.cs", "a0", "a1"), Make("zed_last_one", "b.cs", "b0", "b1"));
