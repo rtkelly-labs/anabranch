@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security vulnerability
+  - name: GitHub Discussions / Community Questions
+    url: https://github.com/rtkelly-labs/oxbow/discussions
+    about: Ask questions, share ideas, or get help with oxbow.
+  - name: Security Vulnerability Disclosure
     url: https://github.com/rtkelly-labs/oxbow/security/policy
-    about: Report security problems privately, as the security policy describes.
+    about: Please report security vulnerabilities privately via our security policy.
