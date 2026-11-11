@@ -1,36 +1,28 @@
-name: Feature Request
-description: Suggest an idea or capability for oxbow
+name: Feature request
+description: Something Oxbow should do
 title: "feat: "
 labels: ["type: feature"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thank you for suggesting a feature or improvement for oxbow!
   - type: textarea
     id: problem
     attributes:
-      label: Problem Statement
-      description: Is your feature request related to a problem or limitation?
-      placeholder: A clear and concise description of the problem (e.g. I'm always frustrated when...)
+      label: The problem
+      description: What you are trying to do with your fork, and what gets in the way.
     validations:
       required: true
   - type: textarea
-    id: proposed-solution
+    id: proposal
     attributes:
-      label: Proposed Solution / API
-      description: Describe the solution or new capability you would like to see.
-      placeholder: Detail the proposed workflow, CLI syntax, function signature, or UI.
+      label: What you propose
+      description: The command, option, record field or behaviour you would like.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives Considered
-      description: Describe any alternative solutions or features you've considered.
-  - type: checkboxes
-    id: willingness
+      label: Alternatives considered
+  - type: textarea
+    id: decisions
     attributes:
-      label: Contribution
-      options:
-        - label: I would be willing to submit a pull request implementing this feature
+      label: Decisions it touches
+      description: Any decision in docs/decisions it would add to or change.
