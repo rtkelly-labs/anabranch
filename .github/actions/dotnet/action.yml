@@ -15,6 +15,9 @@ runs:
         global-json-file: global.json
     - shell: bash
       run: dotnet tool restore && dotnet restore Oxbow.slnx
+    - name: Verify code formatting
+      shell: bash
+      run: dotnet format whitespace Oxbow.slnx --verify-no-changes
     - shell: bash
       run: dotnet build Oxbow.slnx -c Release --no-restore
     - shell: bash
