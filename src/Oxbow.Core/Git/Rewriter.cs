@@ -1,0 +1,170 @@
+using System.Globalization;
+using System.Text;
+
+namespace Oxbow.Core.Git;
+
+/// <summary>A file merged during a rewrite by <c>oxbow merge-driver &lt;strategy&gt;</c> instead of by lines.</summary>
+/// <param name="Path">The file, relative to the repository root.</param>
+/// <param name="Strategy">The strategy, as the merge driver is given it.</param>
+public sealed record DriverRule(string Path, string Strategy);
+
+/// <summary>Where a rewrite stopped: the commit being replayed and the files that conflict.</summary>
+public sealed record RewriteStop(string? Commit, string? Subject, IReadOnlyList<string> Files, string Message);
+
+/// <summary>
+/// The rebase machinery a rewrite of the stack shares: its state under <c>.git/oxbow/</c>, rerere, the merge
+/// drivers, continue and abort, and what to say when it stops. <c>fold</c> uses it; <c>order</c> will.
+/// </summary>
+/// <remarks>
+/// The merge configuration is given to git through the environment (<c>GIT_CONFIG_COUNT</c>), so nothing is
+/// written to the repository's configuration. Because a stopped rebase continued with plain
+/// <c>git rebase --continue</c> would lose it, the rewrite keeps its state and is resumed through here.
+/// </remarks>
+/// <param name="git">The repository.</param>
+/// <param name="name">The rewrite's name, which names its state: <c>.git/oxbow/&lt;name&gt;</c>.</param>
+public sealed class Rewriter(GitRepository git, string name)
+{
+    private string StateFile => $"oxbow/{name}";
+
+    private string AttributesFile => $"oxbow/{name}-attributes";
+
+    /// <summary>Refuses to start over another rebase or over uncommitted changes.</summary>
+    public void EnsureCanStart()
+    {
+        if (git.RebaseInProgress())
+        {
+            throw new OxbowException("a rebase is already in progress: finish or abort it first");
+        }
+
+        if (!git.IsClean())
+        {
+            throw new OxbowException("the working tree has changes: commit them first");
+        }
+    }
+
+    public bool InProgress() => File.Exists(git.GitPath(StateFile));
+
+    /// <summary>Keeps what the rewrite needs to resume.</summary>
+    public void Save(IEnumerable<string> state)
+    {
+        var path = git.GitPath(StateFile);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllLines(path, state);
+    }
+
+    /// <summary>What <see cref="Save"/> kept; an error when no rewrite of this name is in progress.</summary>
+    public IReadOnlyList<string> Load()
+    {
+        var path = git.GitPath(StateFile);
+        if (!File.Exists(path))
+        {
+            throw new OxbowException($"no {name} in progress");
+        }
+
+        return File.ReadAllLines(path);
+    }
+
+    /// <summary>Forgets the state, once the rewrite has finished.</summary>
+    public void Clear() => File.Delete(git.GitPath(StateFile));
+
+    /// <summary>Runs <c>git rebase</c> with these arguments, rerere on, no editor, and a merge driver per rule.</summary>
+    public GitResult Rebase(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver, params string[] args) =>
+        git.TryRun(["rebase", .. args], Environment(rules, driver));
+
+    /// <summary>Continues the stopped rebase, if there is one, with the same configuration.</summary>
+    public GitResult Continue(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver) =>
+        git.RebaseInProgress() ? Rebase(rules, driver, "--continue") : new GitResult(0, "", "");
+
+    /// <summary>Gives up the rewrite and puts the branch back where it was.</summary>
+    public void Abort()
+    {
+        Load();
+        if (git.RebaseInProgress())
+        {
+            git.Run("rebase", "--abort");
+        }
+
+        Clear();
+    }
+
+    /// <summary>Whether the rebase stopped short, for a conflict or anything else.</summary>
+    public bool Stopped(GitResult rebase) => rebase.ExitCode != 0 || git.RebaseInProgress();
+
+    /// <summary>The commit the rebase stopped at, and the files that conflict.</summary>
+    public RewriteStop DescribeStop(GitResult rebase)
+    {
+        var files = git.Lines("diff", "--name-only", "--diff-filter=U");
+        var stopped = git.GitPath("rebase-merge/stopped-sha");
+        var done = git.GitPath("rebase-merge/done");
+        string? commit = null;
+        if (File.Exists(stopped))
+        {
+            commit = File.ReadAllText(stopped).Trim();
+        }
+        else if (File.Exists(done))
+        {
+            // The last line of the done list is the step that stopped: "<command> <sha> <subject>".
+            commit = File.ReadAllLines(done).LastOrDefault(l => l.Split(' ').Length > 2)?.Split(' ', 3)[1];
+        }
+
+        var subject = commit != null ? git.TryRun("log", "-1", "--format=%s", commit).Output.Trim() : null;
+        return new RewriteStop(commit, subject, files, (rebase.Error + rebase.Output).Trim());
+    }
+
+    // Git configuration for the rebase, given through the environment: interactive only so that --autosquash
+    // applies, rerere on, and a merge driver per rule.
+    private Dictionary<string, string> Environment(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver)
+    {
+        var config = new List<(string Key, string Value)>
+        {
+            ("rerere.enabled", "true"),
+            ("rerere.autoUpdate", "true"),
+        };
+
+        if (rules.Count > 0)
+        {
+            var attributes = new StringBuilder(UserAttributes());
+            for (var i = 0; i < rules.Count; i++)
+            {
+                var rule = rules[i];
+                attributes.Append('/').Append(rule.Path).Append(" merge=oxbow-").Append(i).Append('\n');
+                config.Add(($"merge.oxbow-{i}.name", $"oxbow {rule.Strategy}"));
+                config.Add(($"merge.oxbow-{i}.driver",
+                    string.Join(' ', [.. driver.Select(Quote), "merge-driver", Quote(rule.Strategy), "%O", "%A", "%B", "%P"])));
+            }
+
+            // core.attributesFile replaces the user's own, so theirs is carried over; the repository's
+            // .gitattributes and info/attributes still apply on top.
+            var path = git.GitPath(AttributesFile);
+            File.WriteAllText(path, attributes.ToString());
+            config.Add(("core.attributesFile", path));
+        }
+
+        var environment = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["GIT_SEQUENCE_EDITOR"] = ":",
+            ["GIT_EDITOR"] = ":",
+            ["GIT_CONFIG_COUNT"] = config.Count.ToString(CultureInfo.InvariantCulture),
+        };
+        for (var i = 0; i < config.Count; i++)
+        {
+            environment[$"GIT_CONFIG_KEY_{i}"] = config[i].Key;
+            environment[$"GIT_CONFIG_VALUE_{i}"] = config[i].Value;
+        }
+
+        return environment;
+    }
+
+    private string UserAttributes()
+    {
+        var configured = git.TryRun("config", "--path", "core.attributesFile");
+        var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
+        var xdg = System.Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } x ? x : Path.Combine(home, ".config");
+        var path = configured.ExitCode == 0 ? configured.Output.Trim() : Path.Combine(xdg, "git", "attributes");
+        var text = File.Exists(path) ? File.ReadAllText(path) : "";
+        return text.Length == 0 || text.EndsWith('\n') ? text : text + "\n";
+    }
+
+    // Git runs a merge driver through the shell (sh, on Windows too): quote each word for it.
+    private static string Quote(string word) => "'" + word.Replace("'", "'\\''", StringComparison.Ordinal) + "'";
+}
