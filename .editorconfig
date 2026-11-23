@@ -37,3 +37,5 @@ dotnet_diagnostic.IDE0009.severity = warning
 [tests/**.cs]
 # MSTest classes and Reqnroll bindings must be public.
 dotnet_diagnostic.CA1515.severity = none
+# Expected values read best inline.
+dotnet_diagnostic.CA1861.severity = none
