@@ -39,6 +39,12 @@ public sealed class StackSteps(ScenarioRepository repo)
             repo.Commits[subject],
             repo.Git("for-each-ref", "--format=%(objectname)", "refs/oxbow/backup/"));
 
+    [Then("{int} backups are kept")]
+    public void ThenBackupsAreKept(int count) =>
+        Assert.HasCount(
+            count,
+            repo.Git("for-each-ref", "--format=%(refname)", "refs/oxbow/backup/").Split('\n', StringSplitOptions.RemoveEmptyEntries));
+
     [Given("a fixup of {string}")]
     public void GivenAFixupOf(string slug)
     {
