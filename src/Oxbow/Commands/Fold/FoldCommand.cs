@@ -57,8 +57,8 @@ internal sealed class FoldCommand
             }
 
             var result = Continue
-                ? Core.Folding.Fold.Continue(git, DriverCommand())
-                : Core.Folding.Fold.Start(git, new FoldOptions(Onto!, [.. Merge.Select(MergeRule.Parse)], DriverCommand()));
+                ? Core.Folding.Fold.Continue(git, OxbowProcess.Command())
+                : Core.Folding.Fold.Start(git, new FoldOptions(Onto!, [.. Merge.Select(MergeRule.Parse)], OxbowProcess.Command()));
             return Report(console, result);
         }
         catch (Exception e) when (e is OxbowException or FormatException or GitException)
@@ -123,23 +123,4 @@ internal sealed class FoldCommand
     }
 
     private static string Short(string? commit) => commit is { Length: > 12 } ? commit[..12] : commit ?? "?";
-
-    // How git runs this same oxbow: the native binary or dotnet tool shim directly, or oxbow.dll through dotnet
-    // when it is hosted (dotnet run, and the tests).
-    private static List<string> DriverCommand()
-    {
-        var process = Environment.ProcessPath;
-        if (process != null && System.IO.Path.GetFileNameWithoutExtension(process) == "oxbow")
-        {
-            return [process];
-        }
-
-        var dll = System.IO.Path.Combine(AppContext.BaseDirectory, "oxbow.dll");
-        if (!File.Exists(dll))
-        {
-            throw new OxbowException($"cannot find the oxbow command to run as the merge driver (looked for {dll})");
-        }
-
-        return [process != null && System.IO.Path.GetFileNameWithoutExtension(process) == "dotnet" ? process : "dotnet", dll];
-    }
 }

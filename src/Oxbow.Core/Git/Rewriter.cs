@@ -13,7 +13,7 @@ public sealed record RewriteStop(string? Commit, string? Subject, IReadOnlyList<
 
 /// <summary>
 /// The rebase machinery a rewrite of the stack shares: its state under <c>.git/oxbow/</c>, rerere, the merge
-/// drivers, continue and abort, and what to say when it stops. <c>fold</c> uses it; <c>order</c> will.
+/// drivers, continue and abort, and what to say when it stops. <c>fold</c> and <c>order</c> use it.
 /// </summary>
 /// <remarks>
 /// The merge configuration is given to git through the environment (<c>GIT_CONFIG_COUNT</c>), so nothing is
@@ -27,6 +27,8 @@ public sealed class Rewriter(GitRepository git, string name)
     private string StateFile => $"oxbow/{name}";
 
     private string AttributesFile => $"oxbow/{name}-attributes";
+
+    private string TodoFile => $"oxbow/{name}-todo";
 
     /// <summary>Refuses to start over another rebase or over uncommitted changes.</summary>
     public void EnsureCanStart()
@@ -65,11 +67,32 @@ public sealed class Rewriter(GitRepository git, string name)
     }
 
     /// <summary>Forgets the state, once the rewrite has finished.</summary>
-    public void Clear() => File.Delete(git.GitPath(StateFile));
+    public void Clear()
+    {
+        File.Delete(git.GitPath(StateFile));
+        File.Delete(git.GitPath(TodoFile));
+    }
 
     /// <summary>Runs <c>git rebase</c> with these arguments, rerere on, no editor, and a merge driver per rule.</summary>
     public GitResult Rebase(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver, params string[] args) =>
         git.TryRun(["rebase", .. args], Environment(rules, driver));
+
+    /// <summary>
+    /// Runs an interactive <c>git rebase</c> onto <paramref name="onto"/> that follows <paramref name="todo"/>, one
+    /// line per step (<c>pick &lt;sha&gt;</c>), instead of the list git would write.
+    /// </summary>
+    /// <remarks>
+    /// Git runs its sequence editor through the shell (sh, on Windows too), giving it the file to edit; the editor
+    /// is <c>cp</c> from the todo written under <c>.git/oxbow/</c>.
+    /// </remarks>
+    public GitResult Rebase(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver, IEnumerable<string> todo, string onto)
+    {
+        var path = git.GitPath(TodoFile);
+        File.WriteAllLines(path, todo);
+        var environment = Environment(rules, driver);
+        environment["GIT_SEQUENCE_EDITOR"] = "cp " + Quote(path.Replace('\\', '/'));
+        return git.TryRun(["rebase", "--interactive", "--empty=keep", onto], environment);
+    }
 
     /// <summary>Continues the stopped rebase, if there is one, with the same configuration.</summary>
     public GitResult Continue(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver) =>
