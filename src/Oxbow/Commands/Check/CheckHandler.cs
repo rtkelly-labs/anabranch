@@ -1,4 +1,4 @@
-using System.CommandLine;
+using DotMake.CommandLine;
 using Oxbow.Core.Stack;
 using Spectre.Console;
 
@@ -7,22 +7,22 @@ namespace Oxbow.Commands.Check;
 /// <summary>Runs <c>oxbow check</c>: loads the stack, runs the rules, and reports what they found.</summary>
 internal static class CheckHandler
 {
-    public static int Run(ParseResult parse, StackOptions options, Terminal terminal)
+    public static int Run(StackCommand command, CliContext context)
     {
-        if (options.Load(parse, terminal) is not { } snapshot)
+        if (command.Load(context) is not { } snapshot)
         {
             return ExitCode.CouldNotRun;
         }
 
         var findings = StackRules.Check(snapshot);
         var ok = !findings.Any(finding => finding.IsProblem);
-        if (parse.GetValue(options.Json))
+        if (command.Json)
         {
-            WriteJson(parse.InvocationConfiguration.Output, snapshot, findings, ok);
+            WriteJson(context.Output, snapshot, findings, ok);
         }
         else
         {
-            WritePlain(StackOptions.OutputConsole(parse, terminal), snapshot, findings);
+            WritePlain(command.Root.OutputConsole(context), snapshot, findings);
         }
 
         return ok ? ExitCode.Ok : ExitCode.Problems;

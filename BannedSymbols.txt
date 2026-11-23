@@ -17,3 +17,8 @@ P:System.DateTime.UtcNow;Take a TimeProvider and call GetUtcNow().
 P:System.DateTime.Today;Take a TimeProvider and call GetUtcNow().
 P:System.DateTimeOffset.Now;Take a TimeProvider and call GetUtcNow().
 P:System.DateTimeOffset.UtcNow;Take a TimeProvider and call GetUtcNow().
+
+# The command line is declared with DotMake.CommandLine (rig's ADR 0023): [CliCommand] classes with [CliOption] and
+# [CliArgument] properties. Its source generator writes the System.CommandLine code, and .globalconfig exempts
+# generated code. System.CommandLine itself arrives only through DotMake; Cli is the one hand-written file that uses it.
+N:System.CommandLine;Declare commands with DotMake.CommandLine: a [CliCommand] class with [CliOption] and [CliArgument] properties.

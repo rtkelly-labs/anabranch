@@ -1,6 +1,8 @@
 <Project>
   <ItemGroup>
     <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="DotMake.CommandLine" Version="3.7.0" />
+    <!-- Only through DotMake.CommandLine; pinned here, since DotMake asks for 2.0.11 or later. -->
     <PackageVersion Include="System.CommandLine" Version="2.0.13" />
   </ItemGroup>
   <ItemGroup Label="Analyzers, in every project">
