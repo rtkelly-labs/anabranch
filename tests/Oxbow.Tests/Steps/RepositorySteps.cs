@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using Oxbow.Core.Git;
 using Reqnroll;
 
 namespace Oxbow.Tests.Steps;
@@ -10,33 +10,47 @@ public sealed class ScenarioRepository : IDisposable
 
     public Dictionary<string, string> Commits { get; } = new(StringComparer.Ordinal);
 
+    // Isolated from the machine's git configuration, with a fixed author.
+    private static readonly Dictionary<string, string> Isolated = new(StringComparer.Ordinal)
+    {
+        ["GIT_CONFIG_GLOBAL"] = "/dev/null",
+        ["GIT_CONFIG_NOSYSTEM"] = "1",
+        ["GIT_AUTHOR_NAME"] = "Oxbow Tests",
+        ["GIT_COMMITTER_NAME"] = "Oxbow Tests",
+        ["GIT_AUTHOR_EMAIL"] = "tests@oxbow.invalid",
+        ["GIT_COMMITTER_EMAIL"] = "tests@oxbow.invalid",
+    };
+
     public string Git(params string[] args)
     {
-#pragma warning disable RS0030 // Today's exception: the harness should run git through GitRepository with this environment.
-        var start = new ProcessStartInfo("git")
-        {
-            WorkingDirectory = Directory,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        foreach (var arg in args)
-        {
-            start.ArgumentList.Add(arg);
-        }
+        var result = new GitRepository(Directory).TryRun(args, Isolated);
+        Assert.AreEqual(0, result.ExitCode, $"git {string.Join(' ', args)}: {result.Error}");
+        return result.Output.Trim();
+    }
 
-        // Isolated from the machine's git configuration, with a fixed author.
-        start.Environment["GIT_CONFIG_GLOBAL"] = "/dev/null";
-        start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
-        start.Environment["GIT_AUTHOR_NAME"] = start.Environment["GIT_COMMITTER_NAME"] = "Oxbow Tests";
-        start.Environment["GIT_AUTHOR_EMAIL"] = start.Environment["GIT_COMMITTER_EMAIL"] = "tests@oxbow.invalid";
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        process.WaitForExit();
-        Assert.AreEqual(0, process.ExitCode, $"git {string.Join(' ', args)}: {error.Result}");
-        return output.Result.Trim();
-#pragma warning restore RS0030
+    /// <summary>Creates the repository, empty, on <c>main</c>.</summary>
+    public void Init()
+    {
+        System.IO.Directory.CreateDirectory(Directory);
+        Git("init", "--quiet", "--initial-branch=main");
+        Git("config", "user.name", "Oxbow Tests");
+        Git("config", "user.email", "tests@oxbow.invalid");
+    }
+
+    /// <summary>Writes a file, creating its directory, and stages it.</summary>
+    public void Write(string path, string text)
+    {
+        var full = Path.Combine(Directory, path);
+        System.IO.Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        File.WriteAllText(full, text);
+        Git("add", "--", path);
+    }
+
+    /// <summary>Commits what is staged and remembers the commit by its subject.</summary>
+    public string Commit(string subject)
+    {
+        Git("commit", "--quiet", "-m", subject);
+        return Commits[subject] = Git("rev-parse", "HEAD");
     }
 
     public string Expand(string text) => text.Replace("{repo}", Directory, StringComparison.Ordinal);
@@ -63,10 +77,7 @@ public sealed class RepositorySteps(ScenarioRepository repo)
     [Given("a repository whose manifest has the entries {string}")]
     public void GivenARepository(string entries)
     {
-        System.IO.Directory.CreateDirectory(repo.Directory);
-        repo.Git("init", "--quiet", "--initial-branch=main");
-        repo.Git("config", "user.name", "Oxbow Tests");
-        repo.Git("config", "user.email", "tests@oxbow.invalid");
+        repo.Init();
         Commit("base", entries);
         repo.Git("tag", "base");
     }
@@ -98,10 +109,8 @@ public sealed class RepositorySteps(ScenarioRepository repo)
 
     private void Commit(string subject, string entries)
     {
-        File.WriteAllText(Path.Combine(repo.Directory, Manifest), Render(entries));
-        repo.Git("add", Manifest);
-        repo.Git("commit", "--quiet", "-m", subject);
-        repo.Commits[subject] = repo.Git("rev-parse", "HEAD");
+        repo.Write(Manifest, Render(entries));
+        repo.Commit(subject);
     }
 
     // "M1=a, M2=b" as the manifest: one {"member", "sha256"} object per line.
