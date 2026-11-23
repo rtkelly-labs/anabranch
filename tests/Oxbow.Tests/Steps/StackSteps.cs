@@ -27,6 +27,18 @@ public sealed class StackSteps(ScenarioRepository repo)
     [Given("the addition {string} that edits {string}")]
     public void GivenTheAdditionThatEdits(string slug, string path) => Change(slug, "addition", null, path);
 
+    [Given("the change {string} that sets {string} to {string}")]
+    public void GivenTheChangeThatSets(string slug, string path, string text) => Change(slug, "code", null, path, text);
+
+    [When("I set {string} to {string} and add it")]
+    public void WhenISetAndAddIt(string path, string text) => repo.Write(path, text + "\n");
+
+    [Then("a backup of the stack at {string} is kept")]
+    public void ThenABackupIsKept(string subject) =>
+        Assert.AreEqual(
+            repo.Commits[subject],
+            repo.Git("for-each-ref", "--format=%(objectname)", "refs/oxbow/backup/"));
+
     [Given("a fixup of {string}")]
     public void GivenAFixupOf(string slug)
     {
@@ -41,14 +53,14 @@ public sealed class StackSteps(ScenarioRepository repo)
         repo.Commit(subject);
     }
 
-    private void Change(string slug, string kind, string? dependency, string file)
+    private void Change(string slug, string kind, string? dependency, string file, string? text = null)
     {
         repo.Write(
             $"changes/{slug}.md",
             $"---\nslug: {slug}\ntitle: \"{Title(slug)}\"\nstatus: fork-only\nkind: {kind}\n"
             + (dependency is null ? "" : $"depends_on: [{dependency}]\n")
             + "---\n");
-        repo.Write(file, $"{slug}\n");
+        repo.Write(file, $"{text ?? slug}\n");
         repo.Commit($"fork({slug}): {Title(slug)}");
     }
 
