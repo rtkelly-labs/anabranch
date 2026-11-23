@@ -1,4 +1,3 @@
-using System.Globalization;
 using Oxbow.Core.Git;
 using Oxbow.Core.Merging;
 using Oxbow.Core.Stack;
@@ -87,7 +86,7 @@ public static class Order
             return new OrderResult(OrderOutcome.InOrder, before, before, null, [], null, []);
         }
 
-        var backup = Backup(git, before, options.Clock);
+        var backup = Backups.Create(git, before, options.Clock, Name);
         var moved = plan.Moved(snapshot);
         rewriter.Save([before, backup, string.Join(' ', moved), .. options.Rules.Select(rule => rule.ToString())]);
         var rebase = rewriter.Rebase(
@@ -114,23 +113,6 @@ public static class Order
     public static void Abort(GitRepository git) => new Rewriter(git, Name).Abort();
 
     public static bool InProgress(GitRepository git) => new Rewriter(git, Name).InProgress();
-
-    /// <summary>The name of the backup ref for a time: <c>refs/oxbow/backup/yyyyMMddTHHmmssZ</c>, in UTC.</summary>
-    public static string BackupRef(DateTimeOffset time) =>
-        "refs/oxbow/backup/" + time.UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
-
-    // Creates the backup ref; refuses, rather than overwrites, one that already exists.
-    private static string Backup(GitRepository git, string head, TimeProvider clock)
-    {
-        var name = BackupRef(clock.GetUtcNow());
-        var created = git.TryRun("update-ref", "-m", "oxbow order: backup", name, head, "");
-        if (created.ExitCode != 0)
-        {
-            throw new OxbowException($"cannot write the backup {name}: {created.Error.Trim()}");
-        }
-
-        return name;
-    }
 
     private static List<DriverRule> Drivers(IEnumerable<MergeRule> rules) =>
         [.. rules.Select(rule => new DriverRule(rule.Path, rule.Strategy))];

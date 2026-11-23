@@ -66,10 +66,4 @@ public sealed class OrderPlanTests
         Assert.AreEqual(FindingCode.NotAChange, plan.Blocking.Single().Code);
         Assert.IsEmpty(plan.Picks);
     }
-
-    [TestMethod]
-    public void TheBackupIsNamedByUtcTime() =>
-        Assert.AreEqual(
-            "refs/oxbow/backup/20261123T063005Z",
-            Order.BackupRef(new DateTimeOffset(2026, 11, 23, 7, 30, 5, TimeSpan.FromHours(1))));
 }
