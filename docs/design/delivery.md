@@ -102,7 +102,7 @@ sequenceDiagram
     O->>CI: release/v1.5
     CI-->>M: green
     M->>O: oxbow release
-    O->>S: history refs; main and the tag move; a new stack starts
+    O->>S: history refs, then main and the tag move, then a new stack starts
 ```
 
 Reshaping may also hold a change back. A change in an outer wave can be dropped from the candidate and kept on
