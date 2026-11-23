@@ -3,6 +3,9 @@
     <PackageVersion Include="Spectre.Console" Version="0.57.2" />
     <PackageVersion Include="System.CommandLine" Version="2.0.13" />
   </ItemGroup>
+  <ItemGroup Label="Analyzers, in every project">
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+  </ItemGroup>
   <ItemGroup Label="Document checks">
     <PackageVersion Include="JsonSchema.Net" Version="9.6.0" />
     <PackageVersion Include="Markdig" Version="1.5.1" />

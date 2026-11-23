@@ -12,6 +12,7 @@ public sealed class GitRepository(string directory)
 
     public GitResult TryRun(IReadOnlyList<string> args, IReadOnlyDictionary<string, string>? environment = null)
     {
+#pragma warning disable RS0030 // The git port is where Oxbow starts processes.
         var start = new ProcessStartInfo("git")
         {
             WorkingDirectory = Directory,
@@ -37,6 +38,7 @@ public sealed class GitRepository(string directory)
         var error = process.StandardError.ReadToEndAsync();
         process.WaitForExit();
         return new GitResult(process.ExitCode, output.Result, error.Result);
+#pragma warning restore RS0030
     }
 
     public GitResult TryRun(params string[] args) => TryRun((IReadOnlyList<string>)args);

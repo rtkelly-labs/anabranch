@@ -12,6 +12,7 @@ public sealed class ScenarioRepository : IDisposable
 
     public string Git(params string[] args)
     {
+#pragma warning disable RS0030 // Today's exception: the harness should run git through GitRepository with this environment.
         var start = new ProcessStartInfo("git")
         {
             WorkingDirectory = Directory,
@@ -35,6 +36,7 @@ public sealed class ScenarioRepository : IDisposable
         process.WaitForExit();
         Assert.AreEqual(0, process.ExitCode, $"git {string.Join(' ', args)}: {error.Result}");
         return output.Result.Trim();
+#pragma warning restore RS0030
     }
 
     public string Expand(string text) => text.Replace("{repo}", Directory, StringComparison.Ordinal);

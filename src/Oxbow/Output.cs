@@ -12,10 +12,12 @@ internal enum OutputStyle
 /// <summary>Where the command is running: its environment, and whether each stream is redirected.</summary>
 internal sealed record Terminal(Func<string, string?> Environment, bool OutputRedirected, bool ErrorRedirected)
 {
+#pragma warning disable RS0030 // The composition root asks the real console whether it is redirected.
     public static Terminal Current { get; } = new(
         System.Environment.GetEnvironmentVariable,
         Console.IsOutputRedirected,
         Console.IsErrorRedirected);
+#pragma warning restore RS0030
 }
 
 /// <summary>Chooses the output style and creates the consoles that write in it (decision 23).</summary>
@@ -50,6 +52,7 @@ internal static class Output
         return quiet ? OutputStyle.Plain : OutputStyle.Rich;
     }
 
+#pragma warning disable RS0030 // Output is where consoles are made; Create writes to the writer given, not the real console.
     public static IAnsiConsole Console(TextWriter writer, OutputStyle style) =>
         AnsiConsole.Create(new AnsiConsoleSettings
         {
@@ -61,6 +64,7 @@ internal static class Output
             // Spectre's CI enrichers turn ANSI back on under GitHub Actions and others; Choose has decided already.
             Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
         });
+#pragma warning restore RS0030
 
     private static bool IsSet(string? value) =>
         !string.IsNullOrEmpty(value)
