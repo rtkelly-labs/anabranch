@@ -7,7 +7,7 @@ using Spectre.Console;
 
 namespace Oxbow;
 
-/// <summary>The <c>oxbow</c> command line. <c>--version</c> is its only command so far.</summary>
+/// <summary>The <c>oxbow</c> command line. Its commands so far: <c>--version</c> and <c>fold</c>.</summary>
 internal static class Cli
 {
     /// <summary>The version printed by <c>oxbow --version</c>: the informational version of this assembly.</summary>
@@ -55,6 +55,9 @@ internal static class Cli
                 command.AddError("--version cannot be combined with other arguments.");
             }
         });
+
+        root.Subcommands.Add(FoldCommands.Fold());
+        root.Subcommands.Add(FoldCommands.MergeDriver());
 
         // With no command, show the help rather than an error.
         root.SetAction(result => new HelpAction().Invoke(result));

@@ -34,6 +34,7 @@ way. Every file has a `type` and says who wrote it (`generated.by`); a decision 
 | [Waves](design/waves.md) | Layering changes from small fixes outwards; the standard waves |
 | [Recipes](design/recipes.md) | Regenerating mechanical changes; strategies and packs in any language |
 | [Rebaselining](design/rebaselining.md) | Moving onto newer upstream; upstream's own solutions; `--continue` |
+| [Folding](design/folding.md) | `oxbow fold`: fixups folded into their changes; files merged entry by entry |
 | [Upstreaming](design/upstreaming.md) | A change's lifecycle upstream, on upstream's terms |
 | [Branches and refs](design/refs.md) | The refs Oxbow keeps, and which are immutable |
 | [Configuration](design/configuration.md) | `oxbow.toml`, Markdown with frontmatter, versioning |
