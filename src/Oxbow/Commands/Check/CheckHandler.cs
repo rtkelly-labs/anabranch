@@ -1,7 +1,4 @@
 using System.CommandLine;
-using System.Text.Json;
-using Oxbow.Core;
-using Oxbow.Core.Git;
 using Oxbow.Core.Stack;
 using Spectre.Console;
 
@@ -12,14 +9,8 @@ internal static class CheckHandler
 {
     public static int Run(ParseResult parse, StackOptions options, Terminal terminal)
     {
-        StackSnapshot snapshot;
-        try
+        if (options.Load(parse, terminal) is not { } snapshot)
         {
-            snapshot = StackSnapshot.Load(new GitStackSource(new GitRepository(parse.GetValue(options.Repo)!)), options.Settings(parse));
-        }
-        catch (Exception e) when (e is OxbowException or GitException)
-        {
-            StackOptions.ErrorConsole(parse, terminal).MarkupLineInterpolated($"[red]error:[/] {e.Message}");
             return ExitCode.CouldNotRun;
         }
 
@@ -53,7 +44,7 @@ internal static class CheckHandler
         var problems = findings.Count(finding => finding.IsProblem);
         if (problems == 0)
         {
-            console.MarkupLineInterpolated($"[green]ok:[/] {Changes(snapshot)} changes on {Short(snapshot.Base)} ({snapshot.Settings.Upstream})");
+            console.MarkupLineInterpolated($"[green]ok:[/] {Changes(snapshot)} changes on {JsonOutput.Short(snapshot.Base)} ({snapshot.Settings.Upstream})");
         }
         else
         {
@@ -63,8 +54,7 @@ internal static class CheckHandler
 
     private static void WriteJson(TextWriter output, StackSnapshot snapshot, IReadOnlyList<Finding> findings, bool ok)
     {
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+        JsonOutput.Write(output, json =>
         {
             json.WriteStartObject();
             json.WriteBoolean("ok", ok);
@@ -78,33 +68,17 @@ internal static class CheckHandler
                 json.WriteStartObject();
                 json.WriteString("severity", finding.IsProblem ? "problem" : "notice");
                 json.WriteString("code", finding.Code);
-                WriteStringOrNull(json, "slug", finding.Slug);
-                WriteStringOrNull(json, "commit", finding.Commit);
+                json.WriteStringOrNull("slug", finding.Slug);
+                json.WriteStringOrNull("commit", finding.Commit);
                 json.WriteString("message", finding.Message);
                 json.WriteEndObject();
             }
 
             json.WriteEndArray();
             json.WriteEndObject();
-        }
-
-        output.WriteLine(System.Text.Encoding.UTF8.GetString(stream.ToArray()));
-    }
-
-    private static void WriteStringOrNull(Utf8JsonWriter json, string name, string? value)
-    {
-        if (value is null)
-        {
-            json.WriteNull(name);
-        }
-        else
-        {
-            json.WriteString(name, value);
-        }
+        });
     }
 
     private static int Changes(StackSnapshot snapshot) =>
         snapshot.Commits.Select(snapshot.SubjectOf).OfType<ChangeSubject>().Select(change => change.Slug).Distinct(StringComparer.Ordinal).Count();
-
-    private static string Short(string sha) => sha.Length > 10 ? sha[..10] : sha;
 }
