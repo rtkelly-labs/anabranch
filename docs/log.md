@@ -11,6 +11,13 @@ generated:
 
 # Log
 
+## 2026-11-23
+
+- Delivery from a release: a project of its own takes its last release as the base, and reshapes the changes
+  merged since before the next. Patch and minor releases, and backports, are cuts of that stack replayed onto an
+  earlier release. The changes are drawn as a directed graph of their dependencies,
+  generated from the records. Proposed in [design/delivery.md](design/delivery.md), pending the maintainer.
+
 ## 2026-11-03
 
 - Repository created, with the README and a vision skeleton.
