@@ -71,6 +71,6 @@ strategy = "keyed-lines"
 values = ["sha256"]
 ```
 
-Until `oxbow.toml` is read (decision 11's library), rules are given with `--merge`, in the same terms. The same
-rules should serve [rebaselining](rebaselining.md): a replay onto newer upstream conflicts in a generated
-manifest for the same reason a fold does.
+Until `oxbow.toml` is read (decision 11's library), rules are given with `--merge`, in the same terms. Whether the same
+rules should serve [rebaselining](rebaselining.md) is open: a replay onto newer upstream conflicts in a generated
+manifest for the same reason a fold does, but rebaselining re-makes a conflicting change rather than merging it.

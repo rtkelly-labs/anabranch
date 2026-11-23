@@ -72,6 +72,13 @@ public sealed class RepositorySteps(ScenarioRepository repo)
     [Given("a change {string} that sets the entries to {string}")]
     public void GivenAChange(string subject, string entries) => Commit(subject, entries);
 
+    [When("I resolve the manifest as {string}")]
+    public void WhenIResolveTheManifestAs(string entries)
+    {
+        File.WriteAllText(Path.Combine(repo.Directory, Manifest), Render(entries));
+        repo.Git("add", Manifest);
+    }
+
     [Then("the log above {string} is {string}")]
     public void ThenTheLogIs(string commit, string subjects) =>
         Assert.AreEqual(subjects, string.Join(" | ", repo.Git("log", "--reverse", "--format=%s", $"{repo.Commits[commit]}..HEAD").Split('\n')));

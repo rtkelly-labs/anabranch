@@ -74,7 +74,7 @@ name = "fork_identity"
 apply = "regenerate"
 ```
 
-How particular files merge is declared under `[[merge]]`, as [folding.md](folding.md#where-rules-live) shows.
+Proposed: how particular files merge, declared under `[[merge]]`, as [folding.md](folding.md#where-rules-live) shows.
 
 Packs are declared under `[packs]`, as [recipes.md](recipes.md#strategy-packs) shows.
 

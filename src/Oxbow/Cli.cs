@@ -18,7 +18,7 @@ internal static class Cli
     private const string PlainOption = "--plain";
     private const string RichOption = "--rich";
 
-    public static RootCommand Create()
+    public static RootCommand Create(Terminal terminal)
     {
         var root = new RootCommand("Keep a fork as upstream plus a stack of recorded changes.")
         {
@@ -56,7 +56,7 @@ internal static class Cli
             }
         });
 
-        root.Subcommands.Add(FoldCommands.Fold());
+        root.Subcommands.Add(FoldCommands.Fold(terminal));
         root.Subcommands.Add(FoldCommands.MergeDriver());
 
         // With no command, show the help rather than an error.
@@ -66,7 +66,7 @@ internal static class Cli
 
     public static int Run(string[] args, TextWriter output, TextWriter error, Terminal terminal)
     {
-        var result = Create().Parse(args);
+        var result = Create(terminal).Parse(args);
         if (result.Errors.Count == 0)
         {
             return result.Invoke(new InvocationConfiguration { Output = output, Error = error });

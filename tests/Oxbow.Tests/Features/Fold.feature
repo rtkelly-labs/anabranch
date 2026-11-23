@@ -27,6 +27,20 @@ Feature: Fold
     Then the exit code is 0
     And the log above "base" is "lake(0001): add M1 | lake(0002): add M2 | fixup! lake(0001): add M1"
 
+  Scenario: A stopped fold continues once its conflicts are resolved
+    When I run "oxbow fold --plain --repo {repo} --onto base"
+    Then the exit code is 1
+    When I resolve the manifest as "M0=zero, M1=new"
+    And I run "oxbow fold --plain --repo {repo} --continue"
+    Then the exit code is 1
+    And the output contains "conflict: manifest.json"
+    When I resolve the manifest as "M0=zero, M1=new, M2=two"
+    And I run "oxbow fold --plain --repo {repo} --continue"
+    Then the exit code is 0
+    And the output contains "The final tree is unchanged."
+    And the log above "base" is "lake(0001): add M1 | lake(0002): add M2"
+    And at "lake(0001): add M1" the entries are "M0=zero, M1=new"
+
   Scenario: --onto is required to start a fold
     When I run "oxbow fold --plain --repo {repo}"
     Then the exit code is 1

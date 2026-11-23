@@ -10,7 +10,7 @@ namespace Oxbow;
 /// <summary><c>oxbow fold</c>, and the hidden <c>oxbow merge-driver</c> git runs during one.</summary>
 internal static class FoldCommands
 {
-    public static Command Fold()
+    public static Command Fold(Terminal terminal)
     {
         var onto = new Option<string>("--onto")
         {
@@ -54,7 +54,7 @@ internal static class FoldCommands
 
         command.SetAction(parse =>
         {
-            var console = Console(parse, parse.InvocationConfiguration.Output);
+            var console = Console(parse, parse.InvocationConfiguration.Output, terminal, terminal.OutputRedirected);
             var git = new GitRepository(parse.GetValue(repo)!);
             try
             {
@@ -75,7 +75,7 @@ internal static class FoldCommands
             }
             catch (Exception e) when (e is OxbowException or FormatException or GitException)
             {
-                Console(parse, parse.InvocationConfiguration.Error).MarkupLineInterpolated($"[red]error:[/] {e.Message}");
+                Console(parse, parse.InvocationConfiguration.Error, terminal, terminal.ErrorRedirected).MarkupLineInterpolated($"[red]error:[/] {e.Message}");
                 return 1;
             }
         });
@@ -141,8 +141,8 @@ internal static class FoldCommands
 
     private static string Short(string? commit) => commit is { Length: > 12 } ? commit[..12] : commit ?? "?";
 
-    private static IAnsiConsole Console(ParseResult parse, TextWriter writer) =>
-        Output.Console(writer, Output.Choose(parse.GetValue<bool>("--plain"), parse.GetValue<bool>("--rich"), Terminal.Current.Environment, true));
+    private static IAnsiConsole Console(ParseResult parse, TextWriter writer, Terminal terminal, bool redirected) =>
+        Output.Console(writer, Output.Choose(parse.GetValue<bool>("--plain"), parse.GetValue<bool>("--rich"), terminal.Environment, redirected));
 
     // How git runs this same oxbow: the native binary or dotnet tool shim directly, or oxbow.dll through dotnet
     // when it is hosted (dotnet run, and the tests).

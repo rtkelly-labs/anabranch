@@ -48,8 +48,7 @@ solutions and records one outcome in the change's record:
    with its record and the upstream commits that touched its lines.
 4. **Re-make, do not merge hunks.** `oxbow remake <slug>` gives a person or agent the record, the old diff and the
    new code, and requires `verify` to pass. `git rerere` stays on, so a resolution is reused when the same
-   change is replayed again. A generated file can be given a merge rule, as [folding](folding.md#keyed-lines)
-   describes, so it is merged entry by entry instead of by lines.
+   change is replayed again.
 5. **Carry on from where it stopped.** `oxbow rebaseline --continue` checks that the re-made change passes
    `verify`, commits it, and resumes replaying from the next change, as `git rebase --continue` does. The
    rebaseline's progress (target upstream commit, the changes done, the one stopped on, its backup) is kept under
