@@ -1,5 +1,5 @@
-using DotMake.CommandLine;
 using System.Globalization;
+using DotMake.CommandLine;
 using Oxbow.Core.Records;
 using Oxbow.Core.Stack;
 using Spectre.Console;
