@@ -33,3 +33,7 @@ dotnet_style_qualification_for_event = false:warning
 dotnet_diagnostic.IDE0161.severity = warning
 dotnet_diagnostic.IDE0011.severity = warning
 dotnet_diagnostic.IDE0009.severity = warning
+
+[tests/**.cs]
+# MSTest classes and Reqnroll bindings must be public.
+dotnet_diagnostic.CA1515.severity = none
