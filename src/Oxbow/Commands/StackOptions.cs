@@ -1,5 +1,7 @@
 using System.CommandLine;
 using Oxbow.Core;
+using Oxbow.Core.Git;
+using Oxbow.Core.Stack;
 using Spectre.Console;
 
 namespace Oxbow.Commands;
@@ -41,6 +43,20 @@ internal sealed class StackOptions
 
     public StackSettings Settings(ParseResult parse) =>
         new(parse.GetValue(Upstream)!, parse.GetValue(Prefix)!) { Head = parse.GetValue(Head)! };
+
+    /// <summary>Reads the stack, or writes why it cannot and returns null: the command then exits 2.</summary>
+    public StackSnapshot? Load(ParseResult parse, Terminal terminal)
+    {
+        try
+        {
+            return StackSnapshot.Load(new GitStackSource(new GitRepository(parse.GetValue(Repo)!)), Settings(parse));
+        }
+        catch (Exception e) when (e is OxbowException or GitException)
+        {
+            ErrorConsole(parse, terminal).MarkupLineInterpolated($"[red]error:[/] {e.Message}");
+            return null;
+        }
+    }
 
     /// <summary>The console for the command's result, styled or plain by decision 23.</summary>
     public static IAnsiConsole OutputConsole(ParseResult parse, Terminal terminal) =>
