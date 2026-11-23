@@ -11,6 +11,7 @@ Feature: Order
     And the change "fix_a_thing"
     When I run "oxbow order --plain --repo {repo} --upstream upstream --prefix fork"
     Then the exit code is 0
+    And the output contains "Moved: fix_a_thing, fix_b_thing."
     And the output contains "The final tree is unchanged."
     And the log above "upstream: start" is "fork(fix_a_thing): fix a thing | fork(fix_b_thing): fix b thing"
     And a backup of the stack at "fork(fix_a_thing): fix a thing" is kept
@@ -89,4 +90,6 @@ Feature: Order
     And the change "fix_a_thing"
     When I run "oxbow order --repo {repo} --upstream upstream --prefix fork --json"
     Then the exit code is 0
-    And the JSON output has "outcome" equal to "ordered"
+    And the JSON output has "state" equal to "done"
+    And the JSON output has "moved[0]" equal to "fix_a_thing"
+    And the JSON output has "moved[1]" equal to "fix_b_thing"

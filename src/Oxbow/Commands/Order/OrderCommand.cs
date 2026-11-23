@@ -143,6 +143,7 @@ internal sealed class OrderCommand
                 console.MarkupLine("[green]ok:[/] the changes are already in the derived order. Nothing was rewritten.");
                 break;
             case OrderOutcome.Ordered:
+                console.MarkupLineInterpolated($"Moved: {string.Join(", ", result.Moved)}.");
                 console.MarkupLineInterpolated($"Ordered: {JsonOutput.Short(result.Before)} -> {JsonOutput.Short(result.After)}. The final tree is unchanged.");
                 console.MarkupLineInterpolated($"The old stack is {result.Backup}.");
                 break;
@@ -167,17 +168,18 @@ internal sealed class OrderCommand
         JsonOutput.Write(output, json =>
         {
             json.WriteStartObject();
-            json.WriteString("outcome", result.Outcome switch
+            json.WriteString("state", result.Outcome switch
             {
                 OrderOutcome.Blocked => "blocked",
-                OrderOutcome.InOrder => "in-order",
-                OrderOutcome.Ordered => "ordered",
+                OrderOutcome.InOrder => "unchanged",
+                OrderOutcome.Ordered => "done",
                 OrderOutcome.Stopped => "stopped",
                 _ => "tree-changed",
             });
             json.WriteString("before", result.Before);
             json.WriteString("after", result.After);
             json.WriteStringOrNull("backup", result.Backup);
+            json.WriteStrings("moved", result.Moved);
             json.WriteStartArray("blocking");
             foreach (var finding in result.Blocking)
             {
@@ -191,11 +193,8 @@ internal sealed class OrderCommand
             json.WriteEndArray();
             if (result.Stop is { } stop)
             {
-                json.WriteStartObject("stopped");
-                json.WriteStringOrNull("commit", stop.Commit);
-                json.WriteStringOrNull("subject", stop.Subject);
-                json.WriteStrings("files", stop.Files);
-                json.WriteEndObject();
+                json.WriteStringOrNull("stopped_at", stop.Commit);
+                json.WriteStrings("conflicts", stop.Files);
             }
 
             json.WriteEndObject();

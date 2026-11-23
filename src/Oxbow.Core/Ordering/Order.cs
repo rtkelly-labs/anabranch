@@ -37,13 +37,15 @@ public enum OrderOutcome
 /// <param name="Backup">The backup ref written before the rewrite, if there was one.</param>
 /// <param name="Blocking">What stopped it starting.</param>
 /// <param name="Stop">Where the replay stopped.</param>
+/// <param name="Moved">The changes the order moves: those whose place in the stack it changes.</param>
 public sealed record OrderResult(
     OrderOutcome Outcome,
     string Before,
     string After,
     string? Backup,
     IReadOnlyList<Finding> Blocking,
-    RewriteStop? Stop);
+    RewriteStop? Stop,
+    IReadOnlyList<string> Moved);
 
 /// <summary>
 /// Puts the stack's changes in the derived order (<see cref="StackOrder"/>), on the same base: an interactive
@@ -77,22 +79,23 @@ public static class Order
         var plan = OrderPlan.For(snapshot);
         if (plan.Blocking.Count > 0)
         {
-            return new OrderResult(OrderOutcome.Blocked, before, before, null, plan.Blocking, null);
+            return new OrderResult(OrderOutcome.Blocked, before, before, null, plan.Blocking, null, []);
         }
 
         if (plan.InOrder)
         {
-            return new OrderResult(OrderOutcome.InOrder, before, before, null, [], null);
+            return new OrderResult(OrderOutcome.InOrder, before, before, null, [], null, []);
         }
 
         var backup = Backup(git, before, options.Clock);
-        rewriter.Save([before, backup, .. options.Rules.Select(rule => rule.ToString())]);
+        var moved = plan.Moved(snapshot);
+        rewriter.Save([before, backup, string.Join(' ', moved), .. options.Rules.Select(rule => rule.ToString())]);
         var rebase = rewriter.Rebase(
             Drivers(options.Rules),
             options.Driver,
             plan.Picks.Select(commit => $"pick {commit.Sha}"),
             snapshot.Base);
-        return Finish(git, rewriter, before, backup, rebase);
+        return Finish(git, rewriter, before, backup, moved, rebase);
     }
 
     /// <summary>Resumes an order that stopped, once its conflict is resolved and added.</summary>
@@ -102,8 +105,9 @@ public static class Order
         var rewriter = new Rewriter(git, Name);
         var state = rewriter.Load();
         var (before, backup) = (state[0], state[1]);
-        var rules = state.Skip(2).Select(MergeRule.Parse).ToList();
-        return Finish(git, rewriter, before, backup, rewriter.Continue(Drivers(rules), driver));
+        var moved = state[2].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var rules = state.Skip(3).Select(MergeRule.Parse).ToList();
+        return Finish(git, rewriter, before, backup, moved, rewriter.Continue(Drivers(rules), driver));
     }
 
     /// <summary>Gives up an order and puts the branch back where it was.</summary>
@@ -131,22 +135,28 @@ public static class Order
     private static List<DriverRule> Drivers(IEnumerable<MergeRule> rules) =>
         [.. rules.Select(rule => new DriverRule(rule.Path, rule.Strategy))];
 
-    private static OrderResult Finish(GitRepository git, Rewriter rewriter, string before, string backup, GitResult rebase)
+    private static OrderResult Finish(
+        GitRepository git,
+        Rewriter rewriter,
+        string before,
+        string backup,
+        IReadOnlyList<string> moved,
+        GitResult rebase)
     {
         if (rewriter.Stopped(rebase))
         {
-            return new OrderResult(OrderOutcome.Stopped, before, before, backup, [], rewriter.DescribeStop(rebase));
+            return new OrderResult(OrderOutcome.Stopped, before, before, backup, [], rewriter.DescribeStop(rebase), moved);
         }
 
         rewriter.Clear();
         var after = git.Resolve("HEAD");
         if (git.Tree(before) == git.Tree(after))
         {
-            return new OrderResult(OrderOutcome.Ordered, before, after, backup, [], null);
+            return new OrderResult(OrderOutcome.Ordered, before, after, backup, [], null, moved);
         }
 
         // The working tree is clean after a finished rebase, so --keep moves the branch and the files back safely.
         git.Run("reset", "--keep", backup);
-        return new OrderResult(OrderOutcome.TreeChanged, before, after, backup, [], null);
+        return new OrderResult(OrderOutcome.TreeChanged, before, after, backup, [], null, moved);
     }
 }

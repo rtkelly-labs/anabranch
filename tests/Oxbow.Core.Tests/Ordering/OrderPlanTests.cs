@@ -15,13 +15,15 @@ public sealed class OrderPlanTests
             .Change("fix_b_thing", dependsOn: ["fix_c_thing"], files: "src/B.cs")
             .Change("fix_a_thing", files: "src/A.cs");
 
-        var plan = OrderPlan.For(source.Load());
+        var snapshot = source.Load();
+        var plan = OrderPlan.For(snapshot);
 
         Assert.IsEmpty(plan.Blocking);
         Assert.IsFalse(plan.InOrder);
         CollectionAssert.AreEqual(
             new[] { "fork(fix_a_thing): fix a thing", "fork(fix_c_thing): fix c thing", "fork(fix_b_thing): fix b thing" },
             plan.Picks.Select(commit => commit.Subject).ToArray());
+        CollectionAssert.AreEqual(new[] { "fix_a_thing", "fix_c_thing", "fix_b_thing" }, plan.Moved(snapshot).ToArray());
     }
 
     [TestMethod]

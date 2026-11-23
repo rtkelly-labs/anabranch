@@ -43,4 +43,14 @@ public sealed record OrderPlan(IReadOnlyList<Finding> Blocking, bool InOrder, IR
 
         return new OrderPlan([], false, picks);
     }
+
+    /// <summary>The slugs of the changes whose place in the stack the picks change, in the new order.</summary>
+    public IReadOnlyList<string> Moved(StackSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        return [.. Picks
+            .Select((commit, index) => (commit, index))
+            .Where(pick => snapshot.Commits[pick.index].Sha != pick.commit.Sha)
+            .Select(pick => ((ChangeSubject)snapshot.SubjectOf(pick.commit)).Slug)];
+    }
 }
