@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Reqnroll;
 
 namespace Oxbow.Tests.Steps;
@@ -48,6 +49,27 @@ public sealed class CliSteps(ScenarioRepository repo)
 
     [Then("the output contains {string}")]
     public void ThenTheOutputContains(string text) => Assert.Contains(text, _output);
+
+    [Then("the output does not contain {string}")]
+    public void ThenTheOutputDoesNotContain(string text) => Assert.DoesNotContain(text, _output);
+
+    [Then("the JSON output has {string} equal to {string}")]
+    public void ThenTheJsonOutputHas(string path, string expected)
+    {
+        using var document = JsonDocument.Parse(_output);
+        var element = document.RootElement;
+        foreach (var step in path.Split('.'))
+        {
+            var bracket = step.IndexOf('[', StringComparison.Ordinal);
+            element = element.GetProperty(bracket < 0 ? step : step[..bracket]);
+            if (bracket >= 0)
+            {
+                element = element[int.Parse(step[(bracket + 1)..^1], System.Globalization.CultureInfo.InvariantCulture)];
+            }
+        }
+
+        Assert.AreEqual(expected, element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText(), _output);
+    }
 
     [Then("the error output contains {string}")]
     public void ThenTheErrorOutputContains(string text) => Assert.Contains(text, Plain(_error));

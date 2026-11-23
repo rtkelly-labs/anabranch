@@ -52,8 +52,23 @@ internal static class Output
         return quiet ? OutputStyle.Plain : OutputStyle.Rich;
     }
 
+    // Plain output is read by agents and scripts, so a line is never wrapped. Spectre wraps at the console's width,
+    // which is 80 for a writer that is not a terminal.
+    private const int Unwrapped = short.MaxValue;
+
+    public static IAnsiConsole Console(TextWriter writer, OutputStyle style)
+    {
+        var console = Create(writer, style);
+        if (style == OutputStyle.Plain)
+        {
+            console.Profile.Width = Unwrapped;
+        }
+
+        return console;
+    }
+
 #pragma warning disable RS0030 // Output is where consoles are made; Create writes to the writer given, not the real console.
-    public static IAnsiConsole Console(TextWriter writer, OutputStyle style) =>
+    private static IAnsiConsole Create(TextWriter writer, OutputStyle style) =>
         AnsiConsole.Create(new AnsiConsoleSettings
         {
             Ansi = style == OutputStyle.Plain ? AnsiSupport.No : AnsiSupport.Yes,

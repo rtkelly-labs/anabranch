@@ -3,11 +3,12 @@ using System.CommandLine.Help;
 using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
 using System.Reflection;
+using Oxbow.Commands.Check;
 using Spectre.Console;
 
 namespace Oxbow;
 
-/// <summary>The <c>oxbow</c> command line. Its commands so far: <c>--version</c> and <c>fold</c>.</summary>
+/// <summary>The <c>oxbow</c> command line. Its commands so far: <c>--version</c>, <c>fold</c> and <c>check</c>.</summary>
 internal static class Cli
 {
     /// <summary>The version printed by <c>oxbow --version</c>: the informational version of this assembly.</summary>
@@ -58,6 +59,7 @@ internal static class Cli
 
         root.Subcommands.Add(FoldCommands.Fold(terminal));
         root.Subcommands.Add(FoldCommands.MergeDriver());
+        root.Subcommands.Add(CheckOptions.Create(terminal));
 
         // With no command, show the help rather than an error.
         root.SetAction(result => new HelpAction().Invoke(result));
