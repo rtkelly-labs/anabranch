@@ -1,4 +1,4 @@
-using System.CommandLine;
+using DotMake.CommandLine;
 using System.Globalization;
 using Oxbow.Core.Records;
 using Oxbow.Core.Stack;
@@ -13,21 +13,21 @@ internal static class StatusHandler
 
     private static readonly string[] Headings = ["#", "slug", "kind", "status", "group", "files", "title"];
 
-    public static int Run(ParseResult parse, StackOptions options, Terminal terminal)
+    public static int Run(StackCommand command, CliContext context)
     {
-        if (options.Load(parse, terminal) is not { } snapshot)
+        if (command.Load(context) is not { } snapshot)
         {
             return ExitCode.CouldNotRun;
         }
 
         var rows = StackStatus.Rows(snapshot);
-        if (parse.GetValue(options.Json))
+        if (command.Json)
         {
-            WriteJson(parse.InvocationConfiguration.Output, snapshot, rows);
+            WriteJson(context.Output, snapshot, rows);
             return ExitCode.Ok;
         }
 
-        var console = StackOptions.OutputConsole(parse, terminal);
+        var console = command.Root.OutputConsole(context);
         if (rows.Count == 0)
         {
             console.MarkupLineInterpolated($"No changes on {JsonOutput.Short(snapshot.Base)} ({snapshot.Settings.Upstream}).");
