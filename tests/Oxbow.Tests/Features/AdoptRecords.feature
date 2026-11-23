@@ -41,6 +41,7 @@ Feature: Adopt records
     When I run "oxbow order --plain --repo {repo} --upstream upstream --prefix fork"
     Then the exit code is 0
     And the log above "upstream: start" is "fork(add_page_cache): add page cache | fork(fix_page_reads): fix page reads"
+    And 2 backups are kept
     When I run "oxbow check --plain --repo {repo} --upstream upstream --prefix fork"
     Then the exit code is 0
 

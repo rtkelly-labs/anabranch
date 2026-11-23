@@ -12,18 +12,39 @@ public static class Backups
     public static string Ref(DateTimeOffset time) =>
         "refs/oxbow/backup/" + time.UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
 
-    /// <summary>Writes a backup of <paramref name="head"/> and returns its name; refuses one that already exists.</summary>
+    /// <summary>
+    /// Writes a backup of <paramref name="head"/> and returns its name. Two rewrites in the same second, such as
+    /// <c>adopt-records</c> then <c>order</c> in a script, get <c>-2</c>, <c>-3</c> and so on, since a backup is
+    /// never overwritten.
+    /// </summary>
     public static string Create(GitRepository git, string head, TimeProvider clock, string reason)
     {
         ArgumentNullException.ThrowIfNull(git);
         ArgumentNullException.ThrowIfNull(clock);
-        var name = Ref(clock.GetUtcNow());
-        var created = git.TryRun("update-ref", "-m", $"oxbow {reason}: backup", name, head, "");
-        if (created.ExitCode != 0)
+        var first = Ref(clock.GetUtcNow());
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
-            throw new OxbowException($"cannot write the backup {name}: {created.Error.Trim()}");
+            var name = attempt == 1 ? first : $"{first}-{attempt.ToString(CultureInfo.InvariantCulture)}";
+            if (git.TryResolve(name) is not null)
+            {
+                continue;
+            }
+
+            // The empty old value makes git refuse a ref that appeared since the check.
+            var created = git.TryRun("update-ref", "-m", $"oxbow {reason}: backup", name, head, "");
+            if (created.ExitCode == 0)
+            {
+                return name;
+            }
+
+            if (git.TryResolve(name) is null)
+            {
+                throw new OxbowException($"cannot write the backup {name}: {created.Error.Trim()}");
+            }
         }
 
-        return name;
+        throw new OxbowException($"cannot write a backup: {first} and its next {MaxAttempts - 1} names are taken");
     }
+
+    private const int MaxAttempts = 100;
 }
