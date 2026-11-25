@@ -6,7 +6,7 @@ status: draft
 tags: [oxbow, vision]
 generated:
   by: claude-opus-5.5
-  at: 2026-11-03
+  at: 2026-11-25
 sources:
   - resource: https://claude.ai/code/session_01Mdbr1xrN7Re6J4hbdfbCou
     title: Design session
@@ -65,6 +65,65 @@ are accepted.
 - **Branches with roles, but no merges.** Like gitflow there is a working line, a release line and a record of
   releases; unlike gitflow, they are moved by rebasing and promotion, never joined by merge commits.
 
+## Two modes
+
+Oxbow keeps a base plus a stack of changes in waves. What the base is gives it two modes.
+
+```mermaid
+flowchart TB
+    subgraph own ["Independent mode"]
+        direction BT
+        r["your last release<br/>tag v1.4"] --> ms["main<br/>the changes since, in waves"]
+        ms --> nr["your next release<br/>tag v1.5"]
+        ms -. "a cut of the fixes" .-> pr["a patch for v1.4<br/>or a backport"]
+    end
+    subgraph fork ["Fork mode"]
+        direction BT
+        u["upstream's release<br/>never touched"] --> fs["the stack<br/>your changes, in waves"]
+        fs --> fr["the fork's release"]
+        fs -. "a change at a time,<br/>on upstream's terms" .-> up["offered upstream"]
+    end
+```
+
+- **Fork mode.** The base is upstream's release, and the stack is what the fork carries. The stack shrinks as
+  upstream accepts its changes.
+- **Independent mode.** The base is the project's own last release, and the stack is everything merged since. The
+  stack is emptied at each release, except for what was held back
+  ([design/delivery.md](design/delivery.md)).
+
+## History is a draft until it ships
+
+Oxbow is not afraid of rewriting history. Most workflows treat the default branch as a record that must never
+change, so it fills up in the order work happened to finish: a feature, then a fix it needs, then a fixup of the
+fix, then a rename that touches everything. Oxbow treats unreleased history as a draft. The default branch is a
+suggestion of what may land. Changes are staged onto it, then reorganised by type and risk before a release. Only
+a release is history, and it is never rewritten.
+
+```mermaid
+flowchart LR
+    subgraph landed ["main, as it landed"]
+        direction BT
+        l1["feat: big reader"] --> l2["fix: null dates"] --> l3["rename x"] --> l4["fixup! fix: null dates"] --> l5["feat: small option"]
+    end
+    subgraph shaped ["main, reshaped for v1.5"]
+        direction BT
+        b["v1.4"] --> s1["fix: null dates<br/>inner wave, fixup folded"] --> s2["feat: small option<br/>features"] --> s3["rename x<br/>regenerated last"]
+        s3 --> t["tag v1.5<br/>frozen"]
+        s3 -.-> h["feat: big reader<br/>held back for v1.6"]
+    end
+    landed == "fold, order, cut" ==> shaped
+    classDef held stroke-dasharray:5 5
+    classDef frozen stroke-width:3px
+    class h held
+    class t,b frozen
+```
+
+The waves are the order of type and risk. The safest changes sit innermost, closest to the last release, and the
+most aggressive sit outermost. So a release is a cut through the waves: everything up to the line ships, and what
+lies beyond it waits. A fix can ship as a patch without the features above it, because nothing inner depends on
+anything outer. Every rewrite takes a backup first, so the draft can be reshaped as often as needed and nothing is
+lost.
+
 ## What Oxbow is not
 
 - **Not a merge workflow.** It never merges upstream in; a fork that wants merges wants different tools.
@@ -82,7 +141,11 @@ changes cannot wait. Few people maintain it, so the tool enforces the process ra
 and coding agents do much of the work, so every rule is checkable by a machine and every change is recorded well
 enough to be re-made from its record.
 
-It is built for one upstream and one stack per repository, of tens to low hundreds of changes.
+In independent mode, it is also for a project of its own whose maintainer would rather choose what ships than
+ship what happened to merge: patch releases cut from the fixes alone, features held back, and backports made by
+replaying the same changes onto an older release.
+
+It is built for one base and one stack per repository, of tens to low hundreds of changes.
 
 It is not for:
 

@@ -11,6 +11,13 @@ generated:
 
 # Log
 
+## 2026-11-25
+
+- Independent mode: unreleased history is a draft. The default branch is a suggestion of what may land; changes
+  are staged onto it and reorganised by type and risk before a release, and only a release is never rewritten.
+  The vision gains the two modes and a diagram of a draft reshaped into a release. Proposed in
+  [design/delivery.md](design/delivery.md), pending the maintainer.
+
 ## 2026-11-23
 
 - Delivery from a release: a project of its own takes its last release as the base, and reshapes the changes
