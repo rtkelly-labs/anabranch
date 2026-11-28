@@ -111,6 +111,19 @@ public sealed class CheckerTests
     }
 
     [TestMethod]
+    public void ANestedFieldIsReportedAlongsideOtherProblems()
+    {
+        Write("docs/0001-example.md", Decision
+            .Replace("status: stable", "status: superseded", StringComparison.Ordinal)
+            .Replace("  at: 2026-11-03\nsources", "  at: 2026-11-03\n  colour: red\nsources", StringComparison.Ordinal));
+
+        var messages = Checker.Check(_root, Rules).Select(finding => finding.Message).ToList();
+
+        Assert.AreEqual(2, messages.Count);
+        Assert.IsTrue(messages.Any(message => message.Contains("'decided/colour'", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
     public void AStatusOutsideOkfIsReported()
     {
         Write("docs/0001-example.md", Decision.Replace("status: stable", "status: superseded", StringComparison.Ordinal));

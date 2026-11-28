@@ -125,21 +125,26 @@ internal sealed class FrontmatterCheck
 
         var errors = (results.Details ?? [])
             .SelectMany(detail => (detail.Errors ?? new Dictionary<string, string>())
-                .Select(error => (Pointer: detail.InstanceLocation.ToString(), Keyword: error.Key, error.Value)))
+                .Select(error => (
+                    Pointer: detail.InstanceLocation.ToString(),
+                    Keyword: error.Key,
+                    error.Value,
+                    Additional: detail.EvaluationPath.ToString().EndsWith("/additionalProperties", StringComparison.Ordinal))))
             .ToList();
 
         // A failure deep in the frontmatter is reported again by each keyword that wraps it, and when the common
         // schema fails, every property it allowed is reported again as unevaluated. Those echoes hide the cause, so
-        // they are shown only when nothing else is wrong.
-        static bool Echo(string keyword) =>
-            keyword is "" or "unevaluatedProperties" or "properties" or "items" or "$ref" or "allOf";
-        if (errors.Any(error => !Echo(error.Keyword)))
+        // they are shown only when nothing else is wrong. A field that "additionalProperties": false rejects fails
+        // against the false schema with no keyword; it is a cause, not an echo.
+        static bool Echo((string Pointer, string Keyword, string Value, bool Additional) error) =>
+            !error.Additional && (error.Keyword is "" or "unevaluatedProperties" or "properties" or "items" or "$ref" or "allOf");
+        if (errors.Any(error => !Echo(error)))
         {
-            errors.RemoveAll(error => Echo(error.Keyword));
+            errors.RemoveAll(Echo);
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (pointer, keyword, message) in errors)
+        foreach (var (pointer, keyword, message, _) in errors)
         {
             var text = keyword switch
             {

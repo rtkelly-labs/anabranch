@@ -4,7 +4,9 @@
     <PackageVersion Include="System.CommandLine" Version="2.0.13" />
   </ItemGroup>
   <ItemGroup Label="Document checks">
-    <PackageVersion Include="JsonSchema.Net" Version="9.6.0" />
+    <!-- 8.0.5 is the last MIT release; 9.x ships under the OSMF EULA. Do not upgrade.
+         If a fix is needed, fork 8.0.5 under oxbow instead. -->
+    <PackageVersion Include="JsonSchema.Net" Version="8.0.5" />
     <PackageVersion Include="Markdig" Version="1.5.1" />
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
