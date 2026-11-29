@@ -9,7 +9,7 @@ beside upstream, and each change leaves once upstream has it. An empty oxbow is 
 
 **Status: being designed.** Nothing is released yet. The first implementation is being extracted from
 `eng/lake/Lake.Stack` in [rtkelly-labs/parquet-dotnet](https://github.com/rtkelly-labs/parquet-dotnet), whose
-Lake.Parquet fork is the first to run on Oxbow ([roadmap](docs/roadmap.md)).
+Lake.Parquet fork is the first to run on Oxbow.
 
 ## What it does
 
@@ -32,7 +32,6 @@ Everything lives in [`docs/`](docs/index.md), an
 - [Vision](docs/vision.md): why Oxbow exists, what it is and is not.
 - [Design](docs/index.md#design): changes, waves, recipes, rebaselining, upstreaming, refs, configuration, agents, CI.
 - [Decisions](docs/decisions/index.md): every decision, dated, with why.
-- [Roadmap](docs/roadmap.md).
 
 ## Contributing
 

@@ -34,3 +34,8 @@ generated:
   with `--plain` and `--rich`. Decision 24: the command's behaviour is specified as Reqnroll features.
 - CI runs on Windows and Linux; macOS only on a pull request labelled `regression` or a run by hand.
 - A release may be a prerelease tag such as `v0.0.1-alpha.1`; an agent pushes a tag only when the maintainer asks.
+
+## 2026-11-29
+
+- The roadmap leaves the repository: documents say what is true now, and plans live with the work. Decisions 12
+  and 20 link the last version of it by commit.

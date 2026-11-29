@@ -14,7 +14,7 @@ only code so far is the solution and `oxbow --version`. Start at [docs/index.md]
 - **Decisions** are one file each in `docs/decisions/NNNN-<title>.md`, listed in `docs/decisions/index.md`. A
   decision is made by the maintainer (`decided.by`), not by an agent: propose it, and record it only once they
   agree. A later decision that changes one says which.
-- **Design** is in `docs/design/`; the vision and roadmap are at the top of `docs/`.
+- **Design** is in `docs/design/`; the vision is at the top of `docs/`. Plans and the roadmap live outside the repository: documents say what is true now.
 - **`docs/log.md`** gets a dated line for every change in meaning to the documents.
 - **Code** is `Oxbow.slnx`: `src/Oxbow` (the `oxbow` command, native AOT and a `dotnet tool`), `src/Oxbow.Core`
   (the library), `src/Oxbow.Toml`, `eng/DocsCheck` (the document checks), and a test project for each under

@@ -12,7 +12,7 @@ generated:
 # Contributing to Oxbow
 
 Thank you for your interest. Oxbow is being designed in the open: the [vision](vision.md) and
-[decisions](decisions/index.md) say what it is and why, and the [roadmap](roadmap.md) says what comes next.
+[decisions](decisions/index.md) say what it is and why.
 
 Everyone follows the [code of conduct](CODE_OF_CONDUCT.md) and the [AI policy](AI_POLICY.md).
 
