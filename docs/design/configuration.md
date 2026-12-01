@@ -55,8 +55,8 @@ upstream: null
 
 ```toml
 [upstream]
-remote = "https://github.com/aloneguid/parquet-dotnet.git"
-branch = "master"
+remote = "https://github.com/rtkelly-labs/Lake.Parquet.git"
+branch = "original-master" # upstream's last commit, frozen; the original repo was deleted
 
 [stack]
 prefix = "lake"            # commit subjects: lake(bss_int16_columns): ...

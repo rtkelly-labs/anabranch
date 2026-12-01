@@ -36,7 +36,7 @@ them.
 ## The standard waves
 
 `oxbow waves init` offers these, inner to outer. They are drawn from the 15 groups of Lake.Parquet's 90 changes
-(rtkelly-labs/parquet-dotnet), made general. A fork keeps, drops, renames, splits or adds to them; most forks
+(rtkelly-labs/Lake.Parquet), made general. A fork keeps, drops, renames, splits or adds to them; most forks
 end up with 10 to 15.
 
 | # | Wave | What goes in it | Lake.Parquet's groups | Lake | Applied by | Upstream |
