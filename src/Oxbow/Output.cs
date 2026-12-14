@@ -56,12 +56,20 @@ internal static class Output
     // which is 80 for a writer that is not a terminal.
     private const int Unwrapped = short.MaxValue;
 
+    private const int Unmeasured = 80;
+
     public static IAnsiConsole Console(TextWriter writer, OutputStyle style)
     {
         var console = Create(writer, style);
         if (style == OutputStyle.Plain)
         {
             console.Profile.Width = Unwrapped;
+        }
+        else if (console.Profile.Width <= 0)
+        {
+            // With no terminal to measure (TERM=linux and a redirected stream), the width is -1 and Spectre
+            // would write nothing at all.
+            console.Profile.Width = Unmeasured;
         }
 
         return console;
