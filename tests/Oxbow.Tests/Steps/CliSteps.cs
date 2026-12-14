@@ -56,6 +56,9 @@ public sealed class CliSteps(ScenarioRepository repo)
     [Then("the output contains {string}")]
     public void ThenTheOutputContains(string text) => Assert.Contains(text, _output);
 
+    [Then("the output is the line {string}")]
+    public void ThenTheOutputIsTheLine(string line) => Assert.AreEqual(line, _output.TrimEnd('\r', '\n'));
+
     [Then("the output does not contain {string}")]
     public void ThenTheOutputDoesNotContain(string text) => Assert.DoesNotContain(text, _output);
 

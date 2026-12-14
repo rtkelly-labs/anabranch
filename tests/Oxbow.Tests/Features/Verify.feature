@@ -61,9 +61,7 @@ Feature: Prove a change on its own
     And the change "fix_b_thing"
     When I run "oxbow verify --repo {repo} --upstream upstream --prefix fork --list"
     Then the exit code is 0
-    And the output contains "fix_a_thing"
-    And the output contains "fix_b_thing"
-    And the output does not contain "add_some_docs"
+    And the output is the line '["fix_a_thing","fix_b_thing"]'
 
   Scenario: The result as JSON
     Given the change "fix_a_thing" that sets "src/upstream.txt" to "mended"

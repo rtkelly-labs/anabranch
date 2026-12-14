@@ -55,16 +55,8 @@ internal sealed class VerifyCommand : StackCommand
         var code = Core.Proving.Verify.CodeChanges(snapshot);
         if (List)
         {
-            JsonOutput.Write(context.Output, json =>
-            {
-                json.WriteStartArray();
-                foreach (var slug in code)
-                {
-                    json.WriteStringValue(slug);
-                }
-
-                json.WriteEndArray();
-            });
+            // On one line, so a CI job can pass it on as an output. A slug needs no escaping.
+            context.Output.WriteLine("[" + string.Join(",", code.Select(slug => $"\"{slug}\"")) + "]");
             return ExitCode.Ok;
         }
 
