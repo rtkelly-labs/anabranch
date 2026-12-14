@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Oxbow.Core.Stack;
 
 namespace Oxbow.Commands;
 
@@ -35,6 +36,24 @@ internal static class JsonOutput
         foreach (var value in values)
         {
             json.WriteStringValue(value);
+        }
+
+        json.WriteEndArray();
+    }
+
+    /// <summary>The findings of a check, as <c>oxbow check</c> writes them.</summary>
+    public static void WriteFindings(this Utf8JsonWriter json, IEnumerable<Finding> findings)
+    {
+        json.WriteStartArray("findings");
+        foreach (var finding in findings)
+        {
+            json.WriteStartObject();
+            json.WriteString("severity", finding.IsProblem ? "problem" : "notice");
+            json.WriteString("code", finding.Code);
+            json.WriteStringOrNull("slug", finding.Slug);
+            json.WriteStringOrNull("commit", finding.Commit);
+            json.WriteString("message", finding.Message);
+            json.WriteEndObject();
         }
 
         json.WriteEndArray();

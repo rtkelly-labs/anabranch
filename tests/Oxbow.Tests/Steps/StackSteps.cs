@@ -52,6 +52,23 @@ public sealed class StackSteps(ScenarioRepository repo)
         repo.Commit($"fixup! fork({slug}): {Title(slug)}");
     }
 
+    [Given("the branch {string} here")]
+    public void GivenTheBranchHere(string name) => repo.Git("branch", name);
+
+    [Given("the record of {string} is added in the commit {string}")]
+    public void GivenTheRecordIsAddedInTheCommit(string slug, string subject)
+    {
+        repo.Write($"changes/{slug}.md", $"---\nslug: {slug}\ntitle: \"{Title(slug)}\"\nstatus: fork-only\nkind: code\n---\n");
+        repo.Commit(subject);
+    }
+
+    [Given("the file {string} is {string} in the commit {string}")]
+    public void GivenTheFileIsInTheCommit(string path, string text, string subject)
+    {
+        repo.Write(path, text + "\n");
+        repo.Commit(subject);
+    }
+
     [Given("the commit {string}")]
     public void GivenTheCommit(string subject)
     {

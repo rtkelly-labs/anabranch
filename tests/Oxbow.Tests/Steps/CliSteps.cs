@@ -22,9 +22,15 @@ public sealed class CliSteps(ScenarioRepository repo)
     public void GivenTheErrorOutputIsRedirected() => _errorRedirected = true;
 
     [When("I run {string}")]
-    public void WhenIRun(string commandLine)
+    public void WhenIRun(string commandLine) => Run(commandLine);
+
+    // A title has spaces, which a command line split into words cannot carry.
+    [When("I run {string} with the title {string}")]
+    public void WhenIRunWithTheTitle(string commandLine, string title) => Run(commandLine, "--title", title);
+
+    private void Run(string commandLine, params string[] more)
     {
-        var words = repo.Expand(commandLine).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string[] words = [.. repo.Expand(commandLine).Split(' ', StringSplitOptions.RemoveEmptyEntries), .. more];
         Assert.AreEqual("oxbow", words[0]);
 
         using var output = new StringWriter();

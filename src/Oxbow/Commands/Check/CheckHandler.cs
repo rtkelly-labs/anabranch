@@ -62,19 +62,7 @@ internal static class CheckHandler
             json.WriteString("upstream", snapshot.Upstream);
             json.WriteString("head", snapshot.Head);
             json.WriteNumber("changes", Changes(snapshot));
-            json.WriteStartArray("findings");
-            foreach (var finding in findings)
-            {
-                json.WriteStartObject();
-                json.WriteString("severity", finding.IsProblem ? "problem" : "notice");
-                json.WriteString("code", finding.Code);
-                json.WriteStringOrNull("slug", finding.Slug);
-                json.WriteStringOrNull("commit", finding.Commit);
-                json.WriteString("message", finding.Message);
-                json.WriteEndObject();
-            }
-
-            json.WriteEndArray();
+            json.WriteFindings(findings);
             json.WriteEndObject();
         });
     }
