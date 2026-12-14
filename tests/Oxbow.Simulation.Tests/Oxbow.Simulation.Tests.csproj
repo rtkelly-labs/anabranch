@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Seeded simulations of a maintainer's work on a fork, on a real git: see ForkLife. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Oxbow/Oxbow.csproj" />
+    <ProjectReference Include="../../eng/Fixture/Fixture.csproj" />
+  </ItemGroup>
+</Project>

@@ -27,5 +27,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Oxbow.Tests" />
+    <InternalsVisibleTo Include="Oxbow.Dogfood.Tests" />
+    <InternalsVisibleTo Include="Oxbow.Simulation.Tests" />
   </ItemGroup>
 </Project>

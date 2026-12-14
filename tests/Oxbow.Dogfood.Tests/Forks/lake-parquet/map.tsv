@@ -1,0 +1,87 @@
+0001	lake_parquet_packaging	Foundation
+0002	timestamp_statistics_unit	Statistics
+0003	required_map_repetition	Schema and types
+0004	nullable_list_elements	For upstream
+0005	data_page_v2	Encodings
+0006	dictionary_page_offset	Reader and writer
+0007	uuid_statistics_order	Statistics
+0008	statistics_sort_order	Statistics
+0009	bss_column_statistics	Statistics
+0010	statistics_column_type	Statistics
+0011	zstd_single_copy	Performance
+0012	array_per_page	Performance
+0013	tests_on_net8	Foundation
+0014	field_ids_kept	Schema and types
+0015	fixed_length_bytes	Schema and types
+0016	write_statistics_option	Statistics
+0017	physical_clr_values	Schema and types
+0018	legacy_list_shapes	Schema and types
+0019	typed_statistics_api	Statistics
+0020	reader_columns_footer	Reader and writer
+0021	column_sort_order	Statistics
+0022	raw_data_field	Schema and types
+0023	validate_header_magic	Reader and writer
+0024	modular_file_encryption	Features
+0025	parquet_cpp_interop	Verification
+0026	bss_int16_columns	Encodings
+0027	delta_int32_backed	Encodings
+0028	logical_types_encoded	Encodings
+0029	rle_boolean_pages	Encodings
+0030	empty_column_chunks	Encodings
+0031	delta_utf8_prefixes	Encodings
+0032	parquet_cpp_conformance	Verification
+0033	generated_code_benchmarks	Verification
+0034	exact_decimal_decoding	Performance
+0035	rented_decompression_buffers	Performance
+0036	allocation_free_writes	Performance
+0037	decimals_from_bits	Performance
+0038	timestamps_to_ticks	Performance
+0039	nulls_counted_vectorised	Performance
+0040	string_statistics_vectorised	Performance
+0041	contiguous_page_buffers	Performance
+0042	serializer_left_out	Left out
+0043	chunk_data_pages	Features
+0044	conformance_data_pages	Verification
+0045	serializer_members_stripped	Left out
+0046	decisions_in_lakenet	Foundation
+0047	aot_type_discovery	Verification
+0048	aot_regression_suite	Verification
+0049	required_as_nullable	Reader and writer
+0050	bigendian_kernels_stripped	Left out
+0051	delta_thrift_stripped	Left out
+0052	float16_two_bytes	Schema and types
+0053	int96_big_integers	Schema and types
+0054	unreachable_members_stripped	Left out
+0055	date_keeps_day	Dates and times
+0056	thrift_doubles_written	Thrift
+0057	page_index_read	Features
+0058	page_index_write	Features
+0059	half_time_types	Schema and types
+0060	conformance_native_types	Verification
+0061	decimal_exact_read	Decimals
+0062	nested_typed_columns	Nested data
+0063	aot_nested_decimals	Verification
+0064	timestamp_nanos_range	Dates and times
+0065	decimal_precision_enforced	Decimals
+0066	aot_write_ranges	Verification
+0067	thrift_unknown_fields	Thrift
+0068	aot_unknown_fields	Verification
+0069	null_chunk_bounds	Statistics
+0070	aot_rare_layouts	Verification
+0071	thrift_round_trips	Thrift
+0072	decimal_scale_enforced	Decimals
+0073	wall_clock_timestamps	Dates and times
+0074	coverage_tests_one	Coverage
+0075	test_code_stripped	Left out
+0076	rle_four_byte	Encodings
+0077	writer_double_dispose	Reader and writer
+0078	writer_null_output	Reader and writer
+0079	nested_layout_levels	Nested data
+0080	aot_nested_layout	Verification
+0082	nested_siblings_agree	Nested data
+0083	coverage_tests_two	Coverage
+0084	dead_branches_stripped	Left out
+0085	coverage_tests_three	Coverage
+0086	else_clauses_stripped	Left out
+0087	vector128_fallback_paths	Performance
+0088	line_coverage_gate	Coverage

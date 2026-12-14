@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/eng/">
     <Project Path="eng/DocsCheck/DocsCheck.csproj" />
+    <Project Path="eng/Fixture/Fixture.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Oxbow.Core/Oxbow.Core.csproj" />
@@ -10,6 +11,8 @@
   <Folder Name="/tests/">
     <Project Path="tests/DocsCheck.Tests/DocsCheck.Tests.csproj" />
     <Project Path="tests/Oxbow.Core.Tests/Oxbow.Core.Tests.csproj" />
+    <Project Path="tests/Oxbow.Dogfood.Tests/Oxbow.Dogfood.Tests.csproj" />
+    <Project Path="tests/Oxbow.Simulation.Tests/Oxbow.Simulation.Tests.csproj" />
     <Project Path="tests/Oxbow.Tests/Oxbow.Tests.csproj" />
     <Project Path="tests/Oxbow.Toml.Tests/Oxbow.Toml.Tests.csproj" />
   </Folder>

@@ -1,0 +1,290 @@
+{
+  "cases": [
+    {
+      "case": "A merge commit above upstream",
+      "expect": "check exits 1 with merge-commit",
+      "provenBy": [
+        "fixture:fixture/broken/merge-commit"
+      ]
+    },
+    {
+      "case": "A commit that is not a change",
+      "expect": "check exits 1 with not-a-change",
+      "provenBy": [
+        "fixture:fixture/broken/not-a-change",
+        "feature:Check.feature:A commit that is not a change fails"
+      ]
+    },
+    {
+      "case": "A fixup of a change the stack does not have",
+      "expect": "check exits 1 with fixup-orphan; a fold leaves it and exits 1",
+      "provenBy": [
+        "fixture:fixture/broken/fixup-orphan",
+        "feature:Fold.feature:A fixup that names no change is left, and is a problem",
+        "simulation:a fold exits 1 exactly when a fixup named no change"
+      ]
+    },
+    {
+      "case": "A change without its record",
+      "expect": "check exits 1 with no-record",
+      "provenBy": [
+        "fixture:fixture/broken/no-record",
+        "feature:CheckPr.feature:A new change without its record fails"
+      ]
+    },
+    {
+      "case": "A record that is not valid",
+      "expect": "check exits 1 with record-invalid",
+      "provenBy": [
+        "fixture:fixture/broken/record-invalid",
+        "feature:CheckPr.feature:A record that is not valid fails",
+        "test:tests/Oxbow.Core.Tests/Records/ChangeRecordTests.cs:RefusesABadField"
+      ]
+    },
+    {
+      "case": "A record named for another slug",
+      "expect": "check exits 1 with record-name",
+      "provenBy": [
+        "fixture:fixture/broken/record-name"
+      ]
+    },
+    {
+      "case": "Two commits for one change",
+      "expect": "check exits 1 with duplicate-change",
+      "provenBy": [
+        "fixture:fixture/broken/duplicate-change"
+      ]
+    },
+    {
+      "case": "A record that arrived outside its change's commit",
+      "expect": "check exits 1 with record-not-in-commit",
+      "provenBy": [
+        "fixture:fixture/broken/record-not-in-commit",
+        "feature:CheckPr.feature:A title that names an existing change, without touching its record, fails"
+      ]
+    },
+    {
+      "case": "A record with no commit",
+      "expect": "check exits 1 with no-commit",
+      "provenBy": [
+        "fixture:fixture/broken/no-commit"
+      ]
+    },
+    {
+      "case": "A dependency on a change that is not there",
+      "expect": "check exits 1 with unknown-dependency",
+      "provenBy": [
+        "fixture:fixture/broken/unknown-dependency"
+      ]
+    },
+    {
+      "case": "Changes that depend on each other",
+      "expect": "check exits 1 with dependency-cycle; no order is derived",
+      "provenBy": [
+        "fixture:fixture/broken/dependency-cycle",
+        "test:tests/Oxbow.Core.Tests/Properties/StackOrderProperties.cs:EveryChangeIsPlacedOnceOrNamedInACycle"
+      ]
+    },
+    {
+      "case": "Changes out of the derived order",
+      "expect": "check exits 1 with out-of-order; order puts them right",
+      "provenBy": [
+        "fixture:fixture/broken/out-of-order",
+        "feature:Check.feature:Changes out of the derived order fail, and say how to fix it"
+      ]
+    },
+    {
+      "case": "An addition that edits upstream's files",
+      "expect": "check exits 1 with addition-touches-upstream",
+      "provenBy": [
+        "fixture:fixture/broken/addition-touches-upstream",
+        "feature:Check.feature:An addition that edits upstream's files fails"
+      ]
+    },
+    {
+      "case": "A fold that meets a conflict",
+      "expect": "exit 3; the fold is continued or aborted, and an abort puts the branch back",
+      "provenBy": [
+        "fixture:fixture/stops/fold",
+        "feature:Fold.feature:Without the rule the line merge stops, and the fold can be aborted",
+        "simulation:an abort puts the branch back where it was"
+      ]
+    },
+    {
+      "case": "An order that meets a conflict",
+      "expect": "exit 3; the order is continued or aborted",
+      "provenBy": [
+        "fixture:fixture/stops/order",
+        "feature:Order.feature:A conflict stops an order, and the order can be aborted"
+      ]
+    },
+    {
+      "case": "A conflict resolved to the wrong result",
+      "expect": "exit 2; the branch is put back, because a rewrite never changes the tree",
+      "provenBy": [
+        "simulation:a command never changes the stack's result: the tree is what it was",
+        "simulation:only a rewrite that worked moves the branch"
+      ]
+    },
+    {
+      "case": "--continue after git aborted the rebase",
+      "expect": "exit 2; nothing moves and the state is cleared",
+      "provenBy": [
+        "feature:Fold.feature:--continue after the rebase was aborted with git changes nothing",
+        "feature:Order.feature:--continue after the rebase was aborted with git never moves the branch",
+        "simulation:continuing a rewrite git has aborted cannot run"
+      ]
+    },
+    {
+      "case": "--continue or --abort with nothing in progress",
+      "expect": "exit 2",
+      "provenBy": [
+        "feature:Order.feature:--continue with no order in progress cannot run",
+        "simulation:there is nothing to resume"
+      ]
+    },
+    {
+      "case": "A rewrite started while another is stopped",
+      "expect": "exit 2; the stopped rewrite is left as it was",
+      "provenBy": [
+        "simulation:a rewrite cannot start over one that is stopped"
+      ]
+    },
+    {
+      "case": "A rewrite with uncommitted changes",
+      "expect": "exit 2; nothing starts and the changes are kept",
+      "provenBy": [
+        "simulation:a rewrite refuses a working tree with changes"
+      ]
+    },
+    {
+      "case": "A hook that refuses the rebase",
+      "expect": "not a stop; the branch stays where it was",
+      "provenBy": [
+        "simulation:a rebase that never started is not a stop"
+      ]
+    },
+    {
+      "case": "An order with fixups waiting or other problems",
+      "expect": "exit 1 before anything moves",
+      "provenBy": [
+        "feature:Order.feature:A fixup waiting to be folded stops an order before it starts",
+        "feature:Order.feature:Any other problem stops an order before it starts"
+      ]
+    },
+    {
+      "case": "A fold onto a newer upstream",
+      "expect": "exit 2: a fold keeps the stack's base",
+      "provenBy": [
+        "fixture:fixture/upstream-next",
+        "test:tests/Oxbow.Dogfood.Tests/FixtureTests.cs:AFoldOntoANewerUpstreamIsRefused"
+      ]
+    },
+    {
+      "case": "A merge rule that is malformed",
+      "expect": "the rule is refused before anything runs",
+      "provenBy": [
+        "test:tests/Oxbow.Core.Tests/Merging/MergeRuleTests.cs:AMalformedRuleIsRefused",
+        "fuzz:merge-rule"
+      ]
+    },
+    {
+      "case": "A keyed file both sides changed differently",
+      "expect": "the merge conflicts and both sides are marked",
+      "provenBy": [
+        "test:tests/Oxbow.Core.Tests/Merging/KeyedLinesMergeTests.cs:DifferentValuesForTheSameEntryConflict",
+        "test:tests/Oxbow.Core.Tests/Merging/MergeDriverTests.cs:AKeyConflictTheLineMergeWouldHideLeavesBothSidesMarked",
+        "fuzz:keyed-merge"
+      ]
+    },
+    {
+      "case": "A reference that names no commit",
+      "expect": "exit 2",
+      "provenBy": [
+        "feature:Check.feature:An upstream that names no commit means check could not run",
+        "feature:Status.feature:A head that names no commit means status could not run",
+        "feature:CheckPr.feature:A base that names no commit cannot run",
+        "simulation:a reference that names nothing cannot run"
+      ]
+    },
+    {
+      "case": "Required options left out",
+      "expect": "exit 2 with what is missing",
+      "provenBy": [
+        "feature:Check.feature:--upstream and --prefix are required",
+        "feature:Fold.feature:--onto is required to start a fold",
+        "feature:Order.feature:--upstream and --prefix are required to start an order",
+        "feature:Order.feature:The stack options do not combine with --continue",
+        "feature:Verify.feature:Verify needs a change and a test command"
+      ]
+    },
+    {
+      "case": "An unknown command",
+      "expect": "exit 2 and the help",
+      "provenBy": [
+        "feature:Help.feature:An unknown command fails"
+      ]
+    },
+    {
+      "case": "An adoption map that misses a change",
+      "expect": "exit 2 before anything moves",
+      "provenBy": [
+        "feature:AdoptRecords.feature:A map that misses a change of the stack is refused before anything moves",
+        "fuzz:adoption-map"
+      ]
+    },
+    {
+      "case": "An adoption map with a slug that is not three words",
+      "expect": "exit 2",
+      "provenBy": [
+        "feature:AdoptRecords.feature:A map with a slug that is not three words is refused"
+      ]
+    },
+    {
+      "case": "A change its tests pass without",
+      "expect": "verify exits 1: untested",
+      "provenBy": [
+        "feature:Verify.feature:A change the tests pass without is untested"
+      ]
+    },
+    {
+      "case": "A change its tests fail on",
+      "expect": "verify exits 1: fails; no worktree is left",
+      "provenBy": [
+        "feature:Verify.feature:A change the tests fail on fails",
+        "test:tests/Oxbow.Dogfood.Tests/FixtureTests.cs:AChangeIsProvenByATestOfItsCode"
+      ]
+    },
+    {
+      "case": "A pull request whose title names no change",
+      "expect": "check-pr exits 1",
+      "provenBy": [
+        "feature:CheckPr.feature:A title that names no change fails"
+      ]
+    },
+    {
+      "case": "A pull request that fixes a change the stack does not have",
+      "expect": "check-pr exits 1",
+      "provenBy": [
+        "feature:CheckPr.feature:A fixup of a change the stack does not have fails"
+      ]
+    },
+    {
+      "case": "A record with YAML the reader would misread",
+      "expect": "the record is refused, never misread",
+      "provenBy": [
+        "test:tests/Oxbow.Core.Tests/Records/FlatFrontmatterReaderTests.cs:RefusesTheYamlItWouldMisread",
+        "fuzz:record",
+        "fuzz:frontmatter"
+      ]
+    },
+    {
+      "case": "A commit message of any text at all",
+      "expect": "it is read as a change, a fixup or neither; nothing throws",
+      "provenBy": [
+        "fuzz:subject",
+        "test:tests/Oxbow.Core.Tests/Properties/SubjectProperties.cs:AnyTextParsesToSomethingAndNeverThrows"
+      ]
+    }
+  ]
+}

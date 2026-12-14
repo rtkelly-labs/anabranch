@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="TngTech.ArchUnitNET.MSTestV4" Version="0.13.5" />
+    <PackageVersion Include="CsCheck" Version="5.0.2" />
     <PackageVersion Include="MSTest" Version="4.4.1" />
     <PackageVersion Include="Reqnroll.MSTest" Version="3.3.4" />
   </ItemGroup>

@@ -53,7 +53,7 @@ internal sealed class FoldCommand
             {
                 Core.Folding.Fold.Abort(git);
                 console.MarkupLine("Fold aborted: the branch is back where it was.");
-                return 0;
+                return ExitCode.Ok;
             }
 
             var result = Continue

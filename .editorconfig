@@ -39,3 +39,5 @@ dotnet_diagnostic.IDE0009.severity = warning
 dotnet_diagnostic.CA1515.severity = none
 # Expected values read best inline.
 dotnet_diagnostic.CA1861.severity = none
+# Seeded generators want Random: the same seed must give the same test.
+dotnet_diagnostic.CA5394.severity = none
