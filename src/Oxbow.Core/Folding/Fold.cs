@@ -13,8 +13,9 @@ public sealed record FoldResult(string Before, string After, int Folded, int Lef
 
 /// <summary>
 /// Folds the stack's <c>fixup!</c>, <c>squash!</c> and <c>amend!</c> commits into the commits they name, on the
-/// same base: git's autosquash rebase, with each rule's file merged by its strategy (a git merge driver that runs
-/// <c>oxbow merge-driver</c>) instead of by lines. <see cref="Rewriter"/> runs the rebase.
+/// same base: an interactive rebase that follows <see cref="FoldPlan"/>, with each rule's file merged by its
+/// strategy (a git merge driver that runs <c>oxbow merge-driver</c>) instead of by lines. <see cref="Rewriter"/>
+/// runs the rebase.
 /// </summary>
 /// <remarks>
 /// A fold rearranges history without changing its result, so the stack's final tree must come out identical;
@@ -24,8 +25,6 @@ public sealed record FoldResult(string Before, string After, int Folded, int Lef
 public static class Fold
 {
     private const string Name = "fold";
-
-    private static readonly string[] Prefixes = ["fixup! ", "squash! ", "amend! "];
 
     public static FoldResult Start(GitRepository git, FoldOptions options)
     {
@@ -39,8 +38,14 @@ public static class Fold
             throw new OxbowException($"{options.Onto} is not below HEAD: a fold keeps the stack's base");
         }
 
+        // Oldest first, without merges: a rebase leaves them out too.
+        var commits = git.Lines("log", "--reverse", "--no-merges", "--format=%H%x1f%s", $"{onto}..{before}")
+            .Select(line => line.Split('\x1f', 2))
+            .Select(parts => (Sha: parts[0], Subject: parts[1]))
+            .ToList();
+
         rewriter.Save([before, onto, .. options.Rules.Select(r => r.ToString())]);
-        var rebase = rewriter.Rebase(Drivers(options.Rules), options.Driver, "--interactive", "--autosquash", "--empty=drop", onto);
+        var rebase = rewriter.Rebase(Drivers(options.Rules), options.Driver, FoldPlan.Todo(commits), onto, keepEmpty: false);
         return Finish(git, rewriter, before, onto, rebase);
     }
 
@@ -62,7 +67,7 @@ public static class Fold
     /// <summary>The fixups above a base: commits whose subject asks to be folded into another.</summary>
     public static int Fixups(GitRepository git, string onto, string head) =>
         git.Lines("log", "--format=%s", $"{onto}..{head}")
-            .Count(subject => Prefixes.Any(p => subject.StartsWith(p, StringComparison.Ordinal)));
+            .Count(FoldPlan.IsFixup);
 
     private static List<DriverRule> Drivers(IEnumerable<MergeRule> rules) =>
         [.. rules.Select(rule => new DriverRule(rule.Path, rule.Strategy))];

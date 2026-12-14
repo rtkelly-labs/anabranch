@@ -41,6 +41,15 @@ Feature: Fold
     And the log above "base" is "lake(0001): add M1 | lake(0002): add M2"
     And at "lake(0001): add M1" the entries are "M0=zero, M1=new"
 
+  Scenario: A squash-merged fixup, with its pull request's number, folds into its change
+    Given a change "lake(0003): add M3" that sets the entries to "M0=zero, M1=new, M2=two, M3=three"
+    And a change "fixup! lake(0003): add M3 (#14)" that sets the entries to "M0=zero, M1=new, M2=two, M3=tres"
+    When I run "oxbow fold --plain --repo {repo} --onto base --merge manifest.json=keyed-lines:values=sha256"
+    Then the exit code is 0
+    And the output contains "Folded 2 commits"
+    And the output contains "The final tree is unchanged."
+    And the log above "base" is "lake(0001): add M1 | lake(0002): add M2 | lake(0003): add M3"
+
   Scenario: --onto is required to start a fold
     When I run "oxbow fold --plain --repo {repo}"
     Then the exit code is 1

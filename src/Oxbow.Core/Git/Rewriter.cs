@@ -79,19 +79,20 @@ public sealed class Rewriter(GitRepository git, string name)
 
     /// <summary>
     /// Runs an interactive <c>git rebase</c> onto <paramref name="onto"/> that follows <paramref name="todo"/>, one
-    /// line per step (<c>pick &lt;sha&gt;</c>), instead of the list git would write.
+    /// line per step (<c>pick &lt;sha&gt;</c>, <c>fixup &lt;sha&gt;</c>), instead of the list git would write.
     /// </summary>
     /// <remarks>
     /// Git runs its sequence editor through the shell (sh, on Windows too), giving it the file to edit; the editor
     /// is <c>cp</c> from the todo written under <c>.git/oxbow/</c>.
     /// </remarks>
-    public GitResult Rebase(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver, IEnumerable<string> todo, string onto)
+    /// <param name="keepEmpty">Whether a step that changes nothing still makes a commit; otherwise it is dropped.</param>
+    public GitResult Rebase(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver, IEnumerable<string> todo, string onto, bool keepEmpty = true)
     {
         var path = git.GitPath(TodoFile);
         File.WriteAllLines(path, todo);
         var environment = Environment(rules, driver);
         environment["GIT_SEQUENCE_EDITOR"] = "cp " + Quote(path.Replace('\\', '/'));
-        return git.TryRun(["rebase", "--interactive", "--empty=keep", onto], environment);
+        return git.TryRun(["rebase", "--interactive", keepEmpty ? "--empty=keep" : "--empty=drop", onto], environment);
     }
 
     /// <summary>Continues the stopped rebase, if there is one, with the same configuration.</summary>
