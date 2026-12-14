@@ -30,8 +30,14 @@ oxbow fold --continue    # once a stop's conflicts are resolved and added
 oxbow fold --abort       # put the branch back where it was
 ```
 
-It is git's autosquash rebase (`rebase --interactive --autosquash --empty=drop`, with no editor), with `rerere`
-on and a merge driver for each rule. The configuration is passed to git through the environment, and the
+It is an interactive rebase (`rebase --interactive --empty=drop`) that follows a todo Oxbow writes: each change is
+picked, then the fixups that name it. A fixup is matched as git's autosquash matches it, by the whole subject, a
+commit hash or the start of a subject, and also when its subject carries the ` (#123)` a squash merge on GitHub
+adds, which autosquash would leave unfolded. `rerere` is on, with a merge driver for each rule.
+
+The stack is saved to `refs/oxbow/backup/<time>` first. When the final tree differs the branch is put back from
+it. A fixup that names no change is left and reported. The exit code is 0 when everything folded, 1 when a fixup
+was left, 2 when the fold could not run or changed the tree, and 3 when it stopped for a conflict. The configuration is passed to git through the environment, and the
 attributes file goes under `.git/oxbow/`, so nothing is written to the repository's configuration or tree. A
 stop's state is kept in `.git/oxbow/fold`, because a plain `git rebase --continue` would lose the merge rules.
 

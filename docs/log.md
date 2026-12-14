@@ -11,6 +11,14 @@ generated:
 
 # Log
 
+## 2026-12-14
+
+- `oxbow check-pr` and `oxbow verify`, described in [design/ci.md](design/ci.md): what Lake.Parquet's CI used
+  Lake.Stack for.
+- `oxbow fold` writes its own todo, so a fixup whose subject carries a pull request's number folds; it writes a
+  backup first, puts the branch back when the final tree changes, and takes the shared exit codes
+  ([design/folding.md](design/folding.md)).
+
 ## 2026-11-23
 
 - `oxbow fold`: folds `fixup!`, `squash!` and `amend!` commits into their changes on the same base, and checks
