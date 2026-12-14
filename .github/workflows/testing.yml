@@ -1,0 +1,102 @@
+# The deep runs of the test lanes (docs/design/testing.md): many simulated lives, a new fuzz seed, mutation
+# testing, and the published fixture branches against their pins. Weekly, and by hand. ci.yml runs every lane but
+# mutation at pull-request size.
+name: testing
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: How many simulated lives.
+        default: "200"
+      fuzz_iterations:
+        description: How many inputs each fuzz target gets.
+        default: "200000"
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Simulated lives of the fixture's fork, from a new first seed each run
+        env:
+          OXBOW_SIMULATION_SEEDS: ${{ inputs.seeds || '200' }}
+          OXBOW_SIMULATION_FIRST_SEED: ${{ github.run_number }}000
+        run: dotnet test --project tests/Oxbow.Simulation.Tests -c Release
+
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Fuzz every reader with a new seed
+        env:
+          OXBOW_FUZZ_SEED: ${{ github.run_id }}
+          OXBOW_FUZZ_ITERATIONS: ${{ inputs.fuzz_iterations || '200000' }}
+          OXBOW_FUZZ_CRASHES: ${{ github.workspace }}/artifacts/fuzz
+        run: dotnet test --project tests/Oxbow.Core.Tests -c Release --filter "ClassName~FuzzTests"
+      - name: Keep the inputs that broke a target
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-crashes
+          path: artifacts/fuzz
+
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: The published fixture branches are the pinned ones
+        env:
+          OXBOW_FIXTURE_REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+          OXBOW_DOGFOOD: "off"
+        run: dotnet test --project tests/Oxbow.Dogfood.Tests -c Release --filter "ClassName~FixtureTests"
+
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      - name: Mutate Oxbow.Core and run its tests
+        working-directory: mutation
+        env:
+          OXBOW_FUZZ_ITERATIONS: "300"
+        run: dotnet stryker -f stryker-core.json
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: mutation/StrykerOutput
