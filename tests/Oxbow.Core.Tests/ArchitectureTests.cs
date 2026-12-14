@@ -32,6 +32,7 @@ public sealed class ArchitectureTests
         ["Oxbow.Core.Merging"] = Role.Feature,
         ["Oxbow.Core.Adoption"] = Role.Feature,
         ["Oxbow.Core.Ordering"] = Role.Feature,
+        ["Oxbow.Core.Proving"] = Role.Feature,
     };
 
     private static readonly System.Reflection.Assembly Core = System.Reflection.Assembly.Load("Oxbow.Core");
