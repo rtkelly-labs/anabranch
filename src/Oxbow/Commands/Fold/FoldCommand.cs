@@ -58,13 +58,13 @@ internal sealed class FoldCommand
 
             var result = Continue
                 ? Core.Folding.Fold.Continue(git, OxbowProcess.Command())
-                : Core.Folding.Fold.Start(git, new FoldOptions(Onto!, [.. Merge.Select(MergeRule.Parse)], OxbowProcess.Command()));
+                : Core.Folding.Fold.Start(git, new FoldOptions(Onto!, [.. Merge.Select(MergeRule.Parse)], OxbowProcess.Command(), TimeProvider.System));
             return Report(console, result);
         }
         catch (Exception e) when (e is OxbowException or FormatException or GitException)
         {
             Root.ErrorConsole(context).MarkupLineInterpolated($"[red]error:[/] {e.Message}");
-            return 1;
+            return ExitCode.CouldNotRun;
         }
     }
 
@@ -103,23 +103,25 @@ internal sealed class FoldCommand
             }
 
             console.MarkupLine("Resolve and [bold]git add[/] the files, then run [bold]oxbow fold --continue[/]; or [bold]oxbow fold --abort[/].");
-            return 1;
-        }
-
-        console.MarkupLineInterpolated($"Folded {result.Folded} commits: {Short(result.Before)} -> {Short(result.After)}.");
-        if (result.Left > 0)
-        {
-            console.MarkupLineInterpolated($"[yellow]{result.Left} fixups name no change in the stack and were left as they are.[/]");
+            return ExitCode.Stopped;
         }
 
         if (!result.TreeKept)
         {
-            console.MarkupLineInterpolated($"[red]The final tree changed[/]: compare with git diff {Short(result.Before)} HEAD; the old head is {result.Before}.");
-            return 1;
+            console.MarkupLineInterpolated($"[red]The final tree changed[/], so the branch is back at {Short(result.Before)} ({result.Backup}). The replay was {result.After}.");
+            return ExitCode.CouldNotRun;
         }
 
+        console.MarkupLineInterpolated($"Folded {result.Folded} commits: {Short(result.Before)} -> {Short(result.After)}.");
         console.MarkupLine("The final tree is unchanged.");
-        return 0;
+        console.MarkupLineInterpolated($"The old stack is {result.Backup}.");
+        if (result.Left > 0)
+        {
+            console.MarkupLineInterpolated($"[red]problem[/] {result.Left} fixups name no change in the stack and were left as they are.");
+            return ExitCode.Problems;
+        }
+
+        return ExitCode.Ok;
     }
 
     private static string Short(string? commit) => commit is { Length: > 12 } ? commit[..12] : commit ?? "?";

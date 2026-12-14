@@ -69,6 +69,20 @@ Feature: Order
     And the output contains "The final tree is unchanged."
     And the log above "upstream: start" is "fork(fix_a_thing): fix a thing | fork(fix_b_thing): fix b thing"
 
+  Scenario: --continue after the rebase was aborted with git never moves the branch
+    Given the change "fix_b_thing" that sets "src/shared.txt" to "b"
+    And the change "fix_a_thing" that sets "src/shared.txt" to "a"
+    When I run "oxbow order --plain --repo {repo} --upstream upstream --prefix fork"
+    Then the exit code is 3
+    When I run git "rebase --abort"
+    And the commit "later work"
+    And I run "oxbow order --plain --repo {repo} --continue"
+    Then the exit code is 2
+    And the error output contains "no order in progress"
+    And the log above "upstream: start" is "fork(fix_b_thing): fix b thing | fork(fix_a_thing): fix a thing | later work"
+    When I run "oxbow order --plain --repo {repo} --continue"
+    Then the exit code is 2
+
   Scenario: --continue with no order in progress cannot run
     When I run "oxbow order --plain --repo {repo} --continue"
     Then the exit code is 2

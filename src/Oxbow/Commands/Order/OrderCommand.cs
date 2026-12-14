@@ -155,6 +155,11 @@ internal sealed class OrderCommand
                     console.MarkupLineInterpolated($"  conflict: {file}");
                 }
 
+                if (stop.Message.Length > 0)
+                {
+                    console.WriteLine(stop.Message);
+                }
+
                 console.MarkupLine("Resolve and [bold]git add[/] the files, then run [bold]oxbow order --continue[/]; or [bold]oxbow order --abort[/].");
                 break;
             case OrderOutcome.TreeChanged:
@@ -195,6 +200,7 @@ internal sealed class OrderCommand
             {
                 json.WriteStringOrNull("stopped_at", stop.Commit);
                 json.WriteStrings("conflicts", stop.Files);
+                json.WriteString("message", stop.Message);
             }
 
             json.WriteEndObject();

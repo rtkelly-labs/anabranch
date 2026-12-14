@@ -68,7 +68,21 @@ public sealed class FlatFrontmatterReader : IFrontmatterReader
                 return null;
             }
 
-            return FrontmatterValue.Of(value[1..close]);
+            var quoted = value[1..close];
+            var after = value[(close + 1)..].Trim();
+            if (quoted.Contains('\\', StringComparison.Ordinal) || (after.Length > 0 && !after.StartsWith('#')))
+            {
+                problems.Add($"'{key}' has a quoted string with an escape or text after it, which this reader does not take");
+                return null;
+            }
+
+            return FrontmatterValue.Of(quoted);
+        }
+
+        if (value.StartsWith('\'') || value.StartsWith('|') || value.StartsWith('>'))
+        {
+            problems.Add($"'{key}' is a single-quoted or block value, which this reader does not take: use \"double quotes\" on one line");
+            return null;
         }
 
         var comment = value.IndexOf(" #", StringComparison.Ordinal);

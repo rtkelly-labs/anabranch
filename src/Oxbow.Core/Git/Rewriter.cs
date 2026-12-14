@@ -71,6 +71,7 @@ public sealed class Rewriter(GitRepository git, string name)
     {
         File.Delete(git.GitPath(StateFile));
         File.Delete(git.GitPath(TodoFile));
+        File.Delete(git.GitPath(AttributesFile));
     }
 
     /// <summary>Runs <c>git rebase</c> with these arguments, rerere on, no editor, and a merge driver per rule.</summary>
@@ -95,9 +96,22 @@ public sealed class Rewriter(GitRepository git, string name)
         return git.TryRun(["rebase", "--interactive", keepEmpty ? "--empty=keep" : "--empty=drop", onto], environment);
     }
 
-    /// <summary>Continues the stopped rebase, if there is one, with the same configuration.</summary>
-    public GitResult Continue(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver) =>
-        git.RebaseInProgress() ? Rebase(rules, driver, "--continue") : new GitResult(0, "", "");
+    /// <summary>
+    /// Continues the stopped rebase with the same configuration. When the rebase is gone, finished or aborted with
+    /// git itself, the rewrite is over: its state is forgotten and nothing is touched, since the branch may have
+    /// moved on since.
+    /// </summary>
+    public GitResult Continue(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver)
+    {
+        if (git.RebaseInProgress())
+        {
+            return Rebase(rules, driver, "--continue");
+        }
+
+        Clear();
+        throw new OxbowException(
+            $"no {name} in progress: its rebase was finished or aborted with git. The branch is as git left it, and nothing was changed");
+    }
 
     /// <summary>Gives up the rewrite and puts the branch back where it was.</summary>
     public void Abort()
@@ -112,7 +126,22 @@ public sealed class Rewriter(GitRepository git, string name)
     }
 
     /// <summary>Whether the rebase stopped short, for a conflict or anything else.</summary>
-    public bool Stopped(GitResult rebase) => rebase.ExitCode != 0 || git.RebaseInProgress();
+    /// <remarks>A rebase that failed without starting, such as one a hook refused, is an error: nothing is left to resume.</remarks>
+    public bool Stopped(GitResult rebase)
+    {
+        if (git.RebaseInProgress())
+        {
+            return true;
+        }
+
+        if (rebase.ExitCode != 0)
+        {
+            Clear();
+            throw new OxbowException($"git rebase did not run: {(rebase.Error + rebase.Output).Trim()}");
+        }
+
+        return false;
+    }
 
     /// <summary>The commit the rebase stopped at, and the files that conflict.</summary>
     public RewriteStop DescribeStop(GitResult rebase)

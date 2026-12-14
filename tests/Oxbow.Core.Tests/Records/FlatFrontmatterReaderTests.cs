@@ -23,6 +23,19 @@ public sealed class FlatFrontmatterReaderTests
     }
 
     [TestMethod]
+    [DataRow("key: \"say \\\"hi\\\" there\"")]
+    [DataRow("key: \"quoted\" and more")]
+    [DataRow("key: 'it: x # y'")]
+    [DataRow("key: >-")]
+    [DataRow("key: |")]
+    public void RefusesTheYamlItWouldMisread(string line)
+    {
+        var frontmatter = FlatFrontmatterReader.Instance.Read($"---\n{line}\n---\n");
+
+        Assert.HasCount(1, frontmatter.Problems);
+    }
+
+    [TestMethod]
     [DataRow("key: [a, b]", new[] { "a", "b" })]
     [DataRow("key: [ a ,b, ]", new[] { "a", "b" })]
     [DataRow("key: [] # none", new string[0])]

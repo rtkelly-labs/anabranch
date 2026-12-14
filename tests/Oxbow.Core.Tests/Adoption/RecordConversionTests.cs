@@ -39,6 +39,22 @@ public sealed class RecordConversionTests
     }
 
     [TestMethod]
+    [DataRow("---\r\ntitle: Fix\r\nstatus: fork-only\r\n---\r\nBody\r\nmore", "---\r\nslug: fix_page_reads\r\ntitle: Fix\r\nstatus: fork-only\r\n---\r\nBody\r\nmore")]
+    [DataRow("---\ntitle: Fix\nstatus: fork-only\n---\nBody\r\n\n\n", "---\nslug: fix_page_reads\ntitle: Fix\nstatus: fork-only\n---\nBody\r\n\n\n")]
+    [DataRow("---\ntitle: Fix\nstatus: fork-only\n---", "---\nslug: fix_page_reads\ntitle: Fix\nstatus: fork-only\n---")]
+    public void TheBodyIsKeptByteForByteAndTheFrontmatterKeepsItsLineEnding(string text, string expected) =>
+        Assert.AreEqual(expected, RecordConversion.Convert("docs/changes/0002-fix.md", text, Map.Find(2)!, Map).Text);
+
+    [TestMethod]
+    public void ADependsOnThatIsNotAListIsRefused()
+    {
+        var error = Assert.ThrowsExactly<OxbowException>(() =>
+            RecordConversion.Convert("docs/changes/0002-fix.md", "---\ntitle: Fix\nstatus: fork-only\ndepends_on: 0001\n---\n", Map.Find(2)!, Map));
+
+        Assert.Contains("not a list", error.Message);
+    }
+
+    [TestMethod]
     public void AStatusWithNoEquivalentIsRefusedNamingTheRecord()
     {
         var error = Assert.ThrowsExactly<OxbowException>(() =>

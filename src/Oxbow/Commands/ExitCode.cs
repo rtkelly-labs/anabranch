@@ -1,6 +1,6 @@
 namespace Oxbow.Commands;
 
-/// <summary>What the stack commands return. <c>oxbow fold</c> keeps #22's codes for now.</summary>
+/// <summary>What the stack commands return.</summary>
 internal static class ExitCode
 {
     /// <summary>Done; notices are allowed.</summary>

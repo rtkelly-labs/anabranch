@@ -37,9 +37,19 @@ public static class RecordConversion
             throw new OxbowException($"{path}: {frontmatter.Problems[0]}");
         }
 
+        // Only the frontmatter is rewritten, with the record's own line ending; from its closing line on, the
+        // text is kept as it is.
+        var first = text.IndexOf('\n', StringComparison.Ordinal);
+        var newline = first > 0 && text[first - 1] == '\r' ? "\r\n" : "\n";
         var lines = text.ReplaceLineEndings("\n").Split('\n');
         var end = Array.IndexOf(lines, "---", 1);
-        var output = new List<string> { "---", $"slug: {entry.Slug}" };
+        var rest = 0;
+        for (var i = 0; i < end; i++)
+        {
+            rest = text.IndexOf('\n', rest) + 1;
+        }
+
+        var output = new List<string> { lines[0], $"slug: {entry.Slug}" };
         var dropped = new List<DroppedField>();
         for (var i = 1; i < end; i++)
         {
@@ -62,7 +72,7 @@ public static class RecordConversion
                     output.Add($"status: {Status(path, value.Text ?? "")}");
                     break;
                 case "depends_on":
-                    output.Add($"depends_on: [{string.Join(", ", (value.Items ?? []).Select(item => Dependency(path, item, map)))}]");
+                    output.Add($"depends_on: [{string.Join(", ", Dependencies(path, value).Select(item => Dependency(path, item, map)))}]");
                     break;
                 case var known when ChangeRecord.Fields.Contains(known):
                     output.Add(line);
@@ -78,14 +88,18 @@ public static class RecordConversion
             output.Add($"group: {group}");
         }
 
-        output.AddRange(lines[end..]);
-        return new ConvertedRecord(string.Join('\n', output), dropped);
+        return new ConvertedRecord(string.Join(newline, output) + newline + text[rest..], dropped);
     }
 
     private static string Status(string path, string status) =>
         Statuses.TryGetValue(status, out var mapped)
             ? mapped
             : throw new OxbowException($"{path}: status '{status}' has no equivalent; change it before adopting");
+
+    private static IReadOnlyList<string> Dependencies(string path, FrontmatterValue value) =>
+        value.Items ?? (value.Text is { Length: > 0 } text
+            ? throw new OxbowException($"{path}: depends_on is '{text}', not a list; write it as [{text}] before adopting")
+            : []);
 
     private static string Dependency(string path, string item, AdoptionMap map)
     {

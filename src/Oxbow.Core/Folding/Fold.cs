@@ -7,9 +7,13 @@ namespace Oxbow.Core.Folding;
 /// <param name="Onto">The stack's base. Only commits above it are rewritten.</param>
 /// <param name="Rules">Files merged by a strategy rather than by lines.</param>
 /// <param name="Driver">The command that runs <c>oxbow merge-driver</c>: the running <c>oxbow</c>, as an argument list.</param>
-public sealed record FoldOptions(string Onto, IReadOnlyList<MergeRule> Rules, IReadOnlyList<string> Driver);
+/// <param name="Clock">The time that names the backup ref.</param>
+public sealed record FoldOptions(string Onto, IReadOnlyList<MergeRule> Rules, IReadOnlyList<string> Driver, TimeProvider Clock);
 
-public sealed record FoldResult(string Before, string After, int Folded, int Left, bool TreeKept, RewriteStop? Stopped);
+/// <param name="Before">The head before the fold.</param>
+/// <param name="After">The head after it; the replay's head when <see cref="TreeKept"/> is false, and the branch is back at <see cref="Before"/>.</param>
+/// <param name="Backup">The backup ref written before the rewrite.</param>
+public sealed record FoldResult(string Before, string After, int Folded, int Left, bool TreeKept, RewriteStop? Stopped, string Backup);
 
 /// <summary>
 /// Folds the stack's <c>fixup!</c>, <c>squash!</c> and <c>amend!</c> commits into the commits they name, on the
@@ -19,7 +23,8 @@ public sealed record FoldResult(string Before, string After, int Folded, int Lef
 /// </summary>
 /// <remarks>
 /// A fold rearranges history without changing its result, so the stack's final tree must come out identical;
-/// <see cref="FoldResult.TreeKept"/> says whether it did. Its state is kept under <c>.git/oxbow/fold</c>, and it
+/// <see cref="FoldResult.TreeKept"/> says whether it did, and when it did not the branch is put back from the
+/// backup written first (<c>refs/oxbow/backup/&lt;time&gt;</c>). Its state is kept under <c>.git/oxbow/fold</c>, and it
 /// is resumed with <see cref="Continue"/>.
 /// </remarks>
 public static class Fold
@@ -44,9 +49,10 @@ public static class Fold
             .Select(parts => (Sha: parts[0], Subject: parts[1]))
             .ToList();
 
-        rewriter.Save([before, onto, .. options.Rules.Select(r => r.ToString())]);
+        var backup = Backups.Create(git, before, options.Clock, Name);
+        rewriter.Save([before, onto, backup, .. options.Rules.Select(r => r.ToString())]);
         var rebase = rewriter.Rebase(Drivers(options.Rules), options.Driver, FoldPlan.Todo(commits), onto, keepEmpty: false);
-        return Finish(git, rewriter, before, onto, rebase);
+        return Finish(git, rewriter, before, onto, backup, rebase);
     }
 
     /// <summary>Resumes a fold that stopped, once its conflict is resolved and added.</summary>
@@ -54,9 +60,9 @@ public static class Fold
     {
         var rewriter = new Rewriter(git, Name);
         var state = rewriter.Load();
-        var (before, onto) = (state[0], state[1]);
-        var rules = state.Skip(2).Select(MergeRule.Parse).ToList();
-        return Finish(git, rewriter, before, onto, rewriter.Continue(Drivers(rules), driver));
+        var (before, onto, backup) = (state[0], state[1], state[2]);
+        var rules = state.Skip(3).Select(MergeRule.Parse).ToList();
+        return Finish(git, rewriter, before, onto, backup, rewriter.Continue(Drivers(rules), driver));
     }
 
     /// <summary>Gives up a fold and puts the branch back where it was.</summary>
@@ -72,17 +78,24 @@ public static class Fold
     private static List<DriverRule> Drivers(IEnumerable<MergeRule> rules) =>
         [.. rules.Select(rule => new DriverRule(rule.Path, rule.Strategy))];
 
-    private static FoldResult Finish(GitRepository git, Rewriter rewriter, string before, string onto, GitResult rebase)
+    private static FoldResult Finish(GitRepository git, Rewriter rewriter, string before, string onto, string backup, GitResult rebase)
     {
         var folded = Fixups(git, onto, before);
         if (rewriter.Stopped(rebase))
         {
-            return new FoldResult(before, before, folded, folded, false, rewriter.DescribeStop(rebase));
+            return new FoldResult(before, before, folded, folded, false, rewriter.DescribeStop(rebase), backup);
         }
 
         rewriter.Clear();
         var after = git.Resolve("HEAD");
         var left = Fixups(git, onto, after);
-        return new FoldResult(before, after, folded - left, left, git.Tree(before) == git.Tree(after), null);
+        var kept = git.Tree(before) == git.Tree(after);
+        if (!kept)
+        {
+            // The working tree is clean after a finished rebase, so --keep moves the branch and the files back safely.
+            git.Run("reset", "--keep", backup);
+        }
+
+        return new FoldResult(before, after, folded - left, left, kept, null, backup);
     }
 }

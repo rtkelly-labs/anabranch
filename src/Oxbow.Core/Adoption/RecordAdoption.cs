@@ -97,7 +97,8 @@ public static class RecordAdoption
                     applied[entry.Number] = entry;
                     if (!blobs.TryGetValue(blob, out var written))
                     {
-                        var record = RecordConversion.Convert(path, git.Run("cat-file", "blob", blob), entry, options.Map);
+                        // The blob as it is: Run would trim its final newline.
+                        var record = RecordConversion.Convert(path, git.TryRun("cat-file", "blob", blob).Output, entry, options.Map);
                         var file = Path.Combine(work, "record");
                         File.WriteAllText(file, record.Text);
                         written = (git.Run("hash-object", "-w", "--no-filters", file), record.Dropped);

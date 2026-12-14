@@ -69,7 +69,14 @@ public sealed class StackSteps(ScenarioRepository repo)
         repo.Commit(subject);
     }
 
+    [When("I run git {string}")]
+    public void WhenIRunGit(string arguments) => repo.Git(arguments.Split(' '));
+
+    [Given("a fixup commit {string}")]
+    public void GivenAFixupCommit(string subject) => GivenTheCommit(subject);
+
     [Given("the commit {string}")]
+    [When("the commit {string}")]
     public void GivenTheCommit(string subject)
     {
         repo.Write("src/other.txt", subject + "\n");

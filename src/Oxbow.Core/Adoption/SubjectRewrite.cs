@@ -20,7 +20,7 @@ public static class SubjectRewrite
         return close < 0 ? null : AdoptionMap.Number(rest[open.Length..close]);
     }
 
-    /// <summary>The message with its first line rewritten; the body is left alone. Unchanged when the subject names no change.</summary>
+    /// <summary>The message with its first line rewritten; the body is left alone, but for the subject an <c>amend!</c> carries in it. Unchanged when the subject names no change.</summary>
     public static string Rewrite(string message, string fromPrefix, string prefix, AdoptionMap map)
     {
         ArgumentNullException.ThrowIfNull(message);
@@ -34,7 +34,15 @@ public static class SubjectRewrite
 
         var verbs = subject[..(subject.Length - StripVerbs(subject).Length)];
         var title = StripVerbs(subject)[(StripVerbs(subject).IndexOf("):", StringComparison.Ordinal) + 2)..];
-        return $"{verbs}{prefix}({entry.Slug}):{title}" + (newline < 0 ? "" : message[newline..]);
+        var rest = newline < 0 ? "" : message[newline..];
+        if (verbs.Contains("amend! ", StringComparison.Ordinal))
+        {
+            // An amend! replaces the change's message with its own body, so the body's subject is rewritten too.
+            var body = rest.TrimStart('\n');
+            rest = rest[..(rest.Length - body.Length)] + Rewrite(body, fromPrefix, prefix, map);
+        }
+
+        return $"{verbs}{prefix}({entry.Slug}):{title}" + rest;
     }
 
     private static string StripVerbs(string subject)

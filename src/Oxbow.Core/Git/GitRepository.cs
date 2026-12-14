@@ -10,8 +10,15 @@ public sealed class GitRepository(string directory)
 {
     public string Directory { get; } = Path.GetFullPath(directory);
 
+    private static readonly System.Text.UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
+
     public GitResult TryRun(IReadOnlyList<string> args, IReadOnlyDictionary<string, string>? environment = null)
     {
+        if (!System.IO.Directory.Exists(Directory))
+        {
+            throw new OxbowException($"'{Directory}' is not a directory");
+        }
+
 #pragma warning disable RS0030 // The git port is where Oxbow starts processes.
         var start = new ProcessStartInfo("git")
         {
@@ -19,7 +26,15 @@ public sealed class GitRepository(string directory)
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
+
+            // Git writes paths, messages and file contents as UTF-8, whatever the console's code page is.
+            StandardOutputEncoding = Utf8,
+            StandardErrorEncoding = Utf8,
         };
+
+        // A user's log.showSignature would put signature lines into the logs parsed here.
+        start.ArgumentList.Add("-c");
+        start.ArgumentList.Add("log.showSignature=false");
         foreach (var arg in args)
         {
             start.ArgumentList.Add(arg);

@@ -26,7 +26,18 @@ internal sealed class MergeDriverCommand
     [CliArgument(Order = 4, Required = false)]
     public string Path { get; set; } = "";
 
-    public int Run(CliContext context) =>
-        Core.Merging.MergeDriver.Run(
-            Strategy, Ancestor, Ours, Theirs, Path is { Length: > 0 } ? Path : Ours, context.Error) ? 0 : 1;
+    public int Run(CliContext context)
+    {
+        try
+        {
+            return Core.Merging.MergeDriver.Run(
+                Strategy, Ancestor, Ours, Theirs, Path is { Length: > 0 } ? Path : Ours, context.Error) ? 0 : 1;
+        }
+        catch (Exception e) when (e is FormatException or IOException or Core.OxbowException)
+        {
+            // Not zero and not a conflict count git would take for a merge: git reports the driver failed.
+            context.Error.WriteLine($"oxbow merge-driver: {e.Message}");
+            return 129;
+        }
+    }
 }

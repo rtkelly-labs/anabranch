@@ -40,6 +40,31 @@ public sealed class MergeDriverTests
         Assert.Contains("<<<<<<< ours", File.ReadAllText(ours));
     }
 
+    [TestMethod]
+    public void AKeyConflictTheLineMergeWouldHideLeavesBothSidesMarked()
+    {
+        // Both sides add the key "new", at different places with different values: the lines merge, the keys do not.
+        static string E(string member, string sha) => $"  {{\"file\": \"A.cs\", \"member\": \"{member}\", \"sha256\": \"{sha}\"}}";
+        string[] entries = [E("M1", "1"), E("M2", "2"), E("M3", "3"), E("M4", "4"), E("M5", "5")];
+        static string Manifest(IEnumerable<string> entries) => "[\n" + string.Join(",\n", entries) + "\n]\n";
+        var head = Manifest(entries);
+        var oursText = Manifest([E("New", "x"), .. entries]);
+        var theirsText = Manifest([.. entries[..3], E("New", "y"), .. entries[3..]]);
+        var (ancestor, ours, theirs) = Files(head, oursText, theirsText);
+        using var log = new StringWriter();
+
+        var clean = MergeDriver.Run(Strategy, ancestor, ours, theirs, "manifest.json", log);
+
+        if (!clean)
+        {
+            Assert.AreEqual($"<<<<<<< ours\n{oursText}=======\n{theirsText}>>>>>>> theirs\n", File.ReadAllText(ours), log.ToString());
+        }
+        else
+        {
+            Assert.Fail("expected a conflict: " + File.ReadAllText(ours));
+        }
+    }
+
     private static (string Ancestor, string Ours, string Theirs) Files(string ancestor, string ours, string theirs)
     {
         var dir = Path.Combine(Directory, Guid.NewGuid().ToString("N"));
