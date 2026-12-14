@@ -48,3 +48,6 @@ generated:
   with `--plain` and `--rich`. Decision 24: the command's behaviour is specified as Reqnroll features.
 - CI runs on Windows and Linux; macOS only on a pull request labelled `regression` or a run by hand.
 - A release may be a prerelease tag such as `v0.0.1-alpha.1`; an agent pushes a tag only when the maintainer asks.
+- 2026-12-14: [Testing](design/testing.md) added: the lanes (behaviour, property, fuzz, fixture, simulation, dogfood,
+  mutation, guardrails), the fixture project `eng/Fixture` and its pinned `fixture/*` branches, and the negative
+  cases in `tests/negative-cases.json`.

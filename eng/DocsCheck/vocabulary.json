@@ -14,6 +14,6 @@
     "agents", "ai", "changes", "ci", "cli", "conduct", "configuration", "conflicts", "contributing", "decision",
     "frontmatter", "git", "github-actions", "history", "identity", "index", "json", "layering", "lifecycle", "log",
     "ordering", "oxbow", "packaging", "packs", "policy", "rebaseline", "recipes", "refs", "roadmap", "security",
-    "strategies", "toml", "upstream", "vision", "waves"
+    "strategies", "testing", "toml", "upstream", "vision", "waves"
   ]
 }
