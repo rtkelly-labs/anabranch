@@ -38,13 +38,15 @@ dotnet run --project eng/DocsCheck             # docs frontmatter, types, tags, 
 pnpm dlx @ls-lint/ls-lint                      # file names; bans shell scripts (.sh, .ps1, .cmd and the rest)
 ```
 
-CI (`.github/workflows/`) runs all of these on every pull request, on Windows, Linux and macOS. The required
-checks are `build`, which passes only when every CI job does, and `pr-title`, which holds the title to Conventional
+CI (`.github/workflows/`) runs all of these on every pull request, on Windows and Linux. macOS runners are scarce,
+so macOS runs only on a pull request labelled `regression`, or when CI is run by hand. The required checks are
+`build`, which passes only when every CI job that ran passed, and `pr-title`, which holds the title to Conventional
 Commits because it becomes the squashed commit's subject. Actions are pinned to commit SHAs with the version in a
 comment; Renovate (`.github/renovate.json`) updates them and the NuGet packages, a week after each release.
 
-A release is a tag `vX.Y.Z` matching `<VersionPrefix>` in `Directory.Build.props`, pushed by the maintainer, never
-by an agent. `.github/workflows/release.yml` then builds the native binaries and the `dotnet tool`, and makes a
+A release is a tag `vX.Y.Z` matching `<VersionPrefix>` in `Directory.Build.props`, or a prerelease such as
+`vX.Y.Z-alpha.1`. Only the maintainer decides to release; an agent pushes a tag only when asked to.
+`.github/workflows/release.yml` then builds the native binaries and the `dotnet tool`, and makes a
 GitHub release with notes from `cliff.toml` (git-cliff). Preview them with
 `uvx --from git-cliff git-cliff --unreleased --tag vX.Y.Z`. Running the workflow by hand builds everything without
 releasing.
