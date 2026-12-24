@@ -6,7 +6,7 @@ status: stable
 tags: [oxbow, contributing]
 generated:
   by: claude-opus-5.5
-  at: 2026-11-03
+  at: 2026-11-05
 ---
 
 # Contributing to Oxbow
@@ -33,6 +33,22 @@ with what is decided and why, and a line in [log.md](log.md). The code follows o
    BenchmarkDotNet numbers.
 5. Update the documents the change affects, and their frontmatter, in the same pull request.
 6. Fill in the pull request template. Pull requests are squash-merged.
+
+## Deeper test runs
+
+Two labels run slower checks on a pull request. Neither is required; both also run by hand.
+
+- **`mutation`** runs [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/) on `Oxbow.Core`, in
+  about two minutes. Use it on a pull request that changes the stack, wave or rebaseline rules. The score and the
+  surviving mutants are in the job summary, and the full report is an artifact. A new surviving mutant is a prompt
+  to review the tests, not a gate. Stryker runs with its default vstest runner, since its Microsoft Testing
+  Platform runner fails on this repository. Under Stryker `EveryTypeIsInTheRootNamespace` fails, because Stryker
+  adds its own types; it is skipped and does not count.
+- **`properties`** runs the property tests in `Oxbow.Core.Tests` with 10,000 sequences each instead of 100, within
+  15 minutes. It also runs weekly. A failure puts CsCheck's seed in the job summary; set `CsCheck_Seed` to that
+  seed to reproduce it locally.
+
+Remove a label when you are done with it: while it stays, every push runs the check again.
 
 ## Documents
 

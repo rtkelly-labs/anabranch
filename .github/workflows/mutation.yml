@@ -1,0 +1,58 @@
+# Mutation testing of Oxbow.Core with Stryker.NET. It is slow, so it is not a required check: it runs by hand, or on a
+# pull request labelled `mutation` (when the label is added, and on each push while it stays). The JSON report, with
+# the tests that killed each mutant, is uploaded as an artifact; the summary goes to the job summary.
+name: mutation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  stryker:
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event.action == 'labeled' && github.event.label.name == 'mutation')
+      || (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'mutation'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore && dotnet restore Oxbow.slnx
+      - name: Stryker.NET on Oxbow.Core
+        working-directory: tests/Oxbow.Core.Tests
+        run: >-
+          dotnet stryker
+          --project Oxbow.Core.csproj
+          --mutation-level Standard
+          --reporter json --reporter markdown --reporter html --reporter progress
+          --break-at 0
+          --log-to-file
+          --output ../../artifacts/stryker
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          cat artifacts/stryker/reports/*.md >> "$GITHUB_STEP_SUMMARY" || echo "No report." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: stryker-report
+          path: artifacts/stryker/
+          if-no-files-found: warn

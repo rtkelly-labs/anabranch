@@ -6,10 +6,15 @@ status: stable
 tags: [oxbow, log]
 generated:
   by: claude-opus-5.5
-  at: 2026-11-03
+  at: 2026-11-05
 ---
 
 # Log
+
+## 2026-11-05
+
+- Contributing guide: the `mutation` and `properties` labels, which run Stryker.NET and a long property-test run
+  on a pull request.
 
 ## 2026-11-03
 
