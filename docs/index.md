@@ -2,7 +2,7 @@
 okf_version: 0.2
 type: index
 title: "Oxbow documentation"
-description: "The Oxbow knowledge bundle: vision, design, decisions, roadmap and how to contribute."
+description: "The Oxbow knowledge bundle: vision, design, decisions and how to contribute."
 status: stable
 tags: [oxbow, index]
 generated:
@@ -22,7 +22,6 @@ way. Every file has a `type` and says who wrote it (`generated.by`); a decision 
 | | |
 |---|---|
 | [Vision](vision.md) | Why Oxbow exists, what it is and is not, who it is for |
-| [Roadmap](roadmap.md) | Milestone 1: Lake.Parquet runs on Oxbow |
 | [Decisions](decisions/index.md) | Every decision, dated, with why |
 | [Log](log.md) | What changed in these documents, by date |
 

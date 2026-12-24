@@ -108,7 +108,7 @@ It is not for:
 
 ## Success
 
-- Lake.Parquet rebaselines and releases with `oxbow` alone ([roadmap.md](roadmap.md)).
+- Lake.Parquet rebaselines and releases with `oxbow` alone.
 - A rebaseline is routine: replayed waves either apply or stop with a change named; regenerated waves never
   conflict.
 - Any released version of the fork, and any change in it, can be rebuilt and compared years later.

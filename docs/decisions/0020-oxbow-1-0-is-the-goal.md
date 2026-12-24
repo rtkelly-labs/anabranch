@@ -21,7 +21,7 @@ sources:
 Oxbow 1.0 is reached when two real forks, in two languages, rebaseline and release with `oxbow` alone, anyone
 with access can install it from a release, and every design document is stable. The way there is four
 milestones: 0, the foundation; 1, Lake.Parquet runs on Oxbow (decision 12); 2, Lake.Parquet has no adoption
-exceptions; 3, a second fork in another language. See [roadmap.md](../roadmap.md).
+exceptions; 3, a second fork in another language. See [roadmap.md](https://github.com/rtkelly-labs/oxbow/blob/a83fa862bf2ce1a94efe6e5f6b86c95c948eb29d/docs/roadmap.md).
 
 The repository stays private. Making it public is a later decision.
 

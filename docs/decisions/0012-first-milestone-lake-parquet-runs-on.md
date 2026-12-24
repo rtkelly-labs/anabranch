@@ -20,7 +20,7 @@ sources:
 
 Extract `Lake.Stack` into Oxbow, then add waves, then `oxbow serve`, with Lake.Parquet as the first fork; done
 when it rebaselines and releases with `oxbow` alone and `eng/lake/Lake.Stack` is deleted. See
-[roadmap.md](../roadmap.md).
+[roadmap.md](https://github.com/rtkelly-labs/oxbow/blob/a83fa862bf2ce1a94efe6e5f6b86c95c948eb29d/docs/roadmap.md).
 
 Why: the tool already works and is tested against a real stack of 90 changes; starting again on a toy fork
 would throw that away.
