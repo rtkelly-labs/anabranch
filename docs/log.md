@@ -11,6 +11,11 @@ generated:
 
 # Log
 
+## 2026-12-24
+
+- Decision 25: Oxbow is renamed Anabranch, because `Oxbow` on NuGet now belongs to another project. Replaces
+  decision 21. The rename itself follows once pull requests #49, #50 and #51 land.
+
 ## 2026-11-03
 
 - Repository created, with the README and a vision skeleton.
