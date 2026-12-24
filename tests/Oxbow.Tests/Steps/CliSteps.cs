@@ -4,7 +4,7 @@ namespace Oxbow.Tests.Steps;
 
 /// <summary>Runs the command in memory, with an environment and terminal the scenario sets up.</summary>
 [Binding]
-public sealed class CliSteps
+public sealed class CliSteps(ScenarioRepository repo)
 {
     private const char Escape = '\u001b';
 
@@ -23,7 +23,7 @@ public sealed class CliSteps
     [When("I run {string}")]
     public void WhenIRun(string commandLine)
     {
-        var words = commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var words = repo.Expand(commandLine).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Assert.AreEqual("oxbow", words[0]);
 
         using var output = new StringWriter();

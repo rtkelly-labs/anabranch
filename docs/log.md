@@ -11,6 +11,12 @@ generated:
 
 # Log
 
+## 2026-11-23
+
+- `oxbow fold`: folds `fixup!`, `squash!` and `amend!` commits into their changes on the same base, and checks
+  the final tree is unchanged. The `keyed-lines` merge rule merges a one-object-per-line JSON file entry by
+  entry. Proposed in [design/folding.md](design/folding.md), pending the maintainer's decision.
+
 ## 2026-11-03
 
 - Repository created, with the README and a vision skeleton.
