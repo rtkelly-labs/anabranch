@@ -167,6 +167,63 @@ public sealed class FixtureTests
         Assert.IsEmpty(repo.Git("status", "--porcelain"));
     }
 
+    // The repository's own merge driver (git config and .git/info/attributes, as a syntax-aware merge tool is
+    // set up) merges the file both rewrites stop on, with and without a merge rule of Oxbow's own. The driver
+    // here is a union merge: it orders the two changes, and it merges the fixup wrongly, which a fold refuses.
+    [TestMethod]
+    [DataRow("fixture/stops/order", "order", false)]
+    [DataRow("fixture/stops/order", "order", true)]
+    public void ARewriteMergesWithTheRepositorysOwnMergeDriver(string branch, string rewrite, bool withARule)
+    {
+        var repo = Clone(branch);
+        var head = repo.Head;
+        var ran = Drive(repo);
+
+        var run = repo.Oxbow(Start(repo, rewrite, withARule));
+
+        Assert.AreEqual(0, run.ExitCode, "without the driver this rewrite stops: " + run);
+        Assert.AreNotEqual(head, repo.Head);
+        CollectionAssert.Contains(File.ReadAllLines(ran), FixtureProject.Features, "the driver was run");
+        Assert.DoesNotContain("<<<<<<<", repo.Git("show", "HEAD:" + FixtureProject.Features));
+        Assert.IsEmpty(repo.Git("status", "--porcelain"));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AFoldWhoseMergeDriverChangesTheFilesIsRefused(bool withARule)
+    {
+        var repo = Clone("fixture/stops/fold");
+        var head = repo.Head;
+        var ran = Drive(repo);
+
+        var run = repo.Oxbow(Start(repo, "fold", withARule));
+
+        Assert.AreEqual(2, run.ExitCode, run.ToString());
+        Assert.Contains("The final tree changed", run.ToString());
+        CollectionAssert.Contains(File.ReadAllLines(ran), FixtureProject.Features, "the driver was run");
+        Assert.AreEqual(head, repo.Head);
+        Assert.AreEqual("main", repo.Git("rev-parse", "--abbrev-ref", "HEAD"));
+        Assert.IsEmpty(repo.Git("status", "--porcelain"));
+    }
+
+    // A merge driver of the repository's own for the features file, and the file it lists each merged path in.
+    private static string Drive(FixtureRepository repo)
+    {
+        var ran = Path.Combine(repo.Directory, ".git", "driver-ran").Replace('\\', '/');
+        repo.Git("config", "merge.fixture.driver", $"echo %P >> '{ran}' && git merge-file --union %A %O %B");
+        File.WriteAllText(Path.Combine(repo.Directory, ".git", "info", "attributes"), $"/{FixtureProject.Features} merge=fixture\n");
+        return ran;
+    }
+
+    private static string[] Start(FixtureRepository repo, string rewrite, bool withARule)
+    {
+        string[] rule = withARule ? Merge : [];
+        return rewrite == "fold"
+            ? ["fold", "--plain", "--repo", repo.Directory, "--onto", Upstream, .. rule]
+            : ["order", "--plain", "--repo", repo.Directory, "--upstream", Upstream, "--prefix", FixtureProject.Prefix, .. rule];
+    }
+
     [TestMethod]
     [DataRow("fixture/stops/fold", "fold")]
     [DataRow("fixture/stops/order", "order")]

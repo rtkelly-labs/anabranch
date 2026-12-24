@@ -102,6 +102,13 @@
       ]
     },
     {
+      "case": "A fold whose merge changes the final files, as a merge driver of the repository's own can",
+      "expect": "exit 2; the branch is put back where it was",
+      "provenBy": [
+        "test:tests/Oxbow.Dogfood.Tests/FixtureTests.cs:AFoldWhoseMergeDriverChangesTheFilesIsRefused"
+      ]
+    },
+    {
       "case": "A fold that meets a conflict",
       "expect": "exit 3; the fold is continued or aborted, and an abort puts the branch back",
       "provenBy": [

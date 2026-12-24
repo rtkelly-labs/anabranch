@@ -51,3 +51,5 @@ generated:
 - 2026-12-14: [Testing](design/testing.md) added: the lanes (behaviour, property, fuzz, fixture, simulation, dogfood,
   mutation, guardrails), the fixture project `eng/Fixture` and its pinned `fixture/*` branches, and the negative
   cases in `tests/negative-cases.json`.
+- 2026-12-24: fixture tests added for a merge driver of the repository's own (git config and `.git/info/attributes`):
+  `order` merges with it, with or without a merge rule, and a `fold` whose driver changes the final files is refused.
