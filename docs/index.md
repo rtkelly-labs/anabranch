@@ -39,6 +39,7 @@ way. Every file has a `type` and says who wrote it (`generated.by`); a decision 
 | [Configuration](design/configuration.md) | `oxbow.toml`, Markdown with frontmatter, versioning |
 | [Agents](design/agents.md) | `--json`, `oxbow next`, the generated `AGENTS.md` section, the skill |
 | [CI](design/ci.md) | CI-agnostic commands; GitHub Actions as the first-class integration |
+| [Delivery from a release](design/delivery.md) | A project of its own: the last release as base, a stack reshaped before the next |
 
 ## Contributing
 
