@@ -10,6 +10,8 @@
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Until the commands move to DotMake.CommandLine, the next change. -->
+    <NoWarn>$(NoWarn);RS0030</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

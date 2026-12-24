@@ -96,7 +96,9 @@ internal static partial class LinkCheck
     public static string Slug(string heading)
     {
         var slug = new StringBuilder(heading.Length);
+#pragma warning disable CA1308 // GitHub's anchors are lower case; this is matching, not normalising for comparison.
         foreach (var c in heading.Trim().ToLowerInvariant())
+#pragma warning restore CA1308
         {
             if (char.IsLetterOrDigit(c) || c is '-' or '_')
             {

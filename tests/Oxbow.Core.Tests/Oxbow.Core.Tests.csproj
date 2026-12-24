@@ -1,5 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="CsCheck" />
+    <PackageReference Include="TngTech.ArchUnitNET.MSTestV4" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Oxbow.Core/Oxbow.Core.csproj" />
+    <ProjectReference Include="../../eng/Fixture/Fixture.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Fuzz/Regressions/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
