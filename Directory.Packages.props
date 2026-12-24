@@ -6,7 +6,7 @@
   <ItemGroup Label="Document checks">
     <PackageVersion Include="JsonSchema.Net" Version="9.6.0" />
     <PackageVersion Include="Markdig" Version="1.5.1" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="MSTest" Version="4.4.1" />
