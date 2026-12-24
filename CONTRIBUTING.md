@@ -12,7 +12,7 @@ All contributors and maintainers are expected to follow the [Code of Conduct](CO
 
 ## Development Workflow
 
-We follow a strict, modern GitHub workflow across our repositories:
+We follow a clean, consistent GitHub workflow:
 
 1. **Fork or Branch**:
    - Create a feature or bugfix branch using clear naming:
@@ -30,19 +30,12 @@ We follow a strict, modern GitHub workflow across our repositories:
      ```
 
 3. **Code Quality & Testing**:
-   - Ensure your code passes all local linting, type checks, and automated tests.
-   - For Python projects:
+   - Ensure your code passes all local builds, tests, and formatting checks:
      ```bash
-     uv run ruff check .
-     uv run ruff format --check .
-     uv run pyright
-     uv run pytest
-     ```
-   - For TypeScript/Node projects:
-     ```bash
-     pnpm lint
-     pnpm typecheck
-     pnpm test
+     dotnet restore Oxbow.slnx
+     dotnet build Oxbow.slnx
+     dotnet test --solution Oxbow.slnx
+     dotnet format Oxbow.slnx --verify-no-changes
      ```
 
 4. **Pull Requests**:
@@ -55,5 +48,3 @@ We follow a strict, modern GitHub workflow across our repositories:
 
 - **Bug Reports**: Please use the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml) form. Provide exact reproduction steps and system versions.
 - **Feature Requests**: Please use the [Feature Request](.github/ISSUE_TEMPLATE/feature_request.yml) form.
-
-Thank you for helping make oxbow better!

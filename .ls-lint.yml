@@ -1,4 +1,4 @@
-# File names, and the estate-wide ban on shell scripts: scripts are .cs files run with `dotnet run`.
+# File names, and the policy ban on shell scripts: scripts are .cs files run with `dotnet run`.
 # Exceptions must be listed in `ignore:` below.
 
 ls:
@@ -50,8 +50,6 @@ ls:
 
 ignore:
   - .git
-  - node_modules
-  - "**/node_modules"
   - temp
   - .temp
   - "**/temp"
