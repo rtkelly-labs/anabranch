@@ -1,32 +1,17 @@
 ## Summary
 
-<!-- Briefly describe the changes introduced in this PR and their rationale. -->
+<!-- What this changes, and why. -->
 
-## Linked Issues
+Resolves: <!-- #123 -->
 
-<!-- Link any relevant issues below (e.g. Closes #123, Fixes #456). -->
-- Resolves: 
+## Decisions
 
-## Type of Change
+<!-- A decision this adds or follows (docs/decisions/NNNN-*.md), or "none needed". -->
 
-- [ ] `type: bug` (non-breaking bugfix)
-- [ ] `type: feature` (non-breaking enhancement)
-- [ ] `breaking-change` (fix or feature that breaks existing behavior or API)
-- [ ] `type: docs` (documentation only)
-- [ ] `type: maintenance` (refactor, dependency updates, CI improvements)
+## Checklist
 
-## Breaking Change Impact & Migration (if applicable)
-
-<!-- If breaking-change is selected above, describe the impact and migration path. -->
-
-## AI Utilisation Disclosure (if applicable)
-
-<!-- If a substantial portion of this PR was generated with AI assistance, disclose it here. -->
-- [ ] AI-assisted contribution (disclosed with relevant git trailers or notes).
-
-## Verification Checklist
-
-- [ ] My branch is rebased onto latest `main` with a clean linear history.
-- [ ] Unit and/or integration tests have been added or updated.
-- [ ] All required CI checks pass (`ci` / `test` / `lint`).
-- [ ] Relevant documentation has been updated.
+- [ ] Rebased on `main`, linear history.
+- [ ] A test that fails without the change, or BenchmarkDotNet numbers for a performance claim.
+- [ ] Documents updated, with their frontmatter, and a line in `docs/log.md` if a document changed meaning.
+- [ ] AI assistance disclosed as the [AI policy](../docs/AI_POLICY.md) asks.
+- [ ] All required CI checks pass.
