@@ -26,6 +26,15 @@ toolchains its packs declare (through mise) and a token that can push, so it run
 | Stage | `oxbow stage` | After a clean rebaseline |
 | Release | `oxbow release` | When the staged candidate is green |
 
+`oxbow check-pr --title <title> --base <sha>` checks a pull request before it lands: it is squash-merged, so its
+title becomes the commit's subject and must name a change or a fixup of one, and a new change brings its record.
+
+`oxbow verify` takes the fork's test command after `--`, until `oxbow.toml` names it, and the test directories
+with `--tests`: `oxbow verify --change <slug> --tests <dir> -- <test command>`. Each change is replayed on
+upstream with what its `depends_on` names and without the records. The tests must pass there, and must fail
+once the change's files outside the tests are put back as they are without it. `--list` prints the code changes
+as a JSON array, for a job matrix with one change each.
+
 `--unattended` never asks: it finishes and stages, or stops, leaves its progress on a branch, and reports what
 needs a decision with `--json`.
 

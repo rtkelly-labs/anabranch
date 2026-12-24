@@ -32,6 +32,8 @@ only code so far is the solution and `oxbow --version`. Start at [docs/index.md]
 dotnet tool restore && dotnet restore Oxbow.slnx
 dotnet build Oxbow.slnx
 dotnet test --solution Oxbow.slnx
+dotnet run --project eng/Fixture -- <new dir>   # the fixture project every test lane starts from
+(cd mutation && dotnet stryker -f stryker-core.json)   # mutation testing; weekly in CI
 dotnet format Oxbow.slnx --verify-no-changes   # .editorconfig style
 dotnet publish src/Oxbow -c Release -r <rid>   # native AOT; needs the platform's C/C++ linker
 dotnet run --project eng/DocsCheck             # docs frontmatter, types, tags, links and anchors
@@ -50,6 +52,11 @@ A release is a tag `vX.Y.Z` matching `<VersionPrefix>` in `Directory.Build.props
 GitHub release with notes from `cliff.toml` (git-cliff). Preview them with
 `uvx --from git-cliff git-cliff --unreleased --tag vX.Y.Z`. Running the workflow by hand builds everything without
 releasing.
+
+The test lanes, the fixture project they share and how a failure is replayed are in
+[docs/design/testing.md](docs/design/testing.md). A change in behaviour comes with its scenario; a new way to
+fail is added to `tests/negative-cases.json` with what proves it. The skills under `skills/` say what to run and
+what must hold for each kind of work.
 
 Scripts are C# files run with `dotnet run <script>.cs`; there are no shell scripts. Estate conventions are
 checked from a rig checkout (`C:\code\personal\rig`) with `uv run repo-governance audit <path>` and

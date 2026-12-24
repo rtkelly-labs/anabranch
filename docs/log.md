@@ -16,6 +16,20 @@ generated:
 - Decision 25: Oxbow is renamed Anabranch, because `Oxbow` on NuGet now belongs to another project. Replaces
   decision 21. The rename itself follows once pull requests #49, #50 and #51 land.
 
+## 2026-12-14
+
+- `oxbow check-pr` and `oxbow verify`, described in [design/ci.md](design/ci.md): what Lake.Parquet's CI used
+  Lake.Stack for.
+- `oxbow fold` writes its own todo, so a fixup whose subject carries a pull request's number folds; it writes a
+  backup first, puts the branch back when the final tree changes, and takes the shared exit codes
+  ([design/folding.md](design/folding.md)).
+
+## 2026-11-23
+
+- `oxbow fold`: folds `fixup!`, `squash!` and `amend!` commits into their changes on the same base, and checks
+  the final tree is unchanged. The `keyed-lines` merge rule merges a one-object-per-line JSON file entry by
+  entry. Proposed in [design/folding.md](design/folding.md), pending the maintainer's decision.
+
 ## 2026-11-03
 
 - Repository created, with the README and a vision skeleton.
@@ -39,3 +53,8 @@ generated:
   with `--plain` and `--rich`. Decision 24: the command's behaviour is specified as Reqnroll features.
 - CI runs on Windows and Linux; macOS only on a pull request labelled `regression` or a run by hand.
 - A release may be a prerelease tag such as `v0.0.1-alpha.1`; an agent pushes a tag only when the maintainer asks.
+- 2026-12-14: [Testing](design/testing.md) added: the lanes (behaviour, property, fuzz, fixture, simulation, dogfood,
+  mutation, guardrails), the fixture project `eng/Fixture` and its pinned `fixture/*` branches, and the negative
+  cases in `tests/negative-cases.json`.
+- 2026-12-24: fixture tests added for a merge driver of the repository's own (git config and `.git/info/attributes`):
+  `order` merges with it, with or without a merge rule, and a `fold` whose driver changes the final files is refused.

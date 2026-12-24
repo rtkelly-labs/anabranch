@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oxbow run on real forks' history. See DogfoodFork for where the history comes from and when it runs. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Oxbow/Oxbow.csproj" />
+    <ProjectReference Include="../../eng/Fixture/Fixture.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Forks/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
