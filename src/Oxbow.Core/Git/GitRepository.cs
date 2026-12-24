@@ -70,6 +70,10 @@ public sealed class GitRepository(string directory)
     public IReadOnlyList<string> Lines(params string[] args) =>
         Run(args).Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
+    /// <summary>The paths git lists. The command must have <c>-z</c>: only then does git write every name as it is.</summary>
+    public IReadOnlyList<string> Paths(params string[] args) =>
+        Run(args).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+
     /// <summary>The commit a revision names, or null when it names none.</summary>
     public string? TryResolve(string revision)
     {

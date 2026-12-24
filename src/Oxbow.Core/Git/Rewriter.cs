@@ -30,6 +30,9 @@ public sealed class Rewriter(GitRepository git, string name)
 
     private string TodoFile => $"oxbow/{name}-todo";
 
+    /// <summary>A copy of the state in git's own directory for the rebase, so it goes when that rebase does.</summary>
+    private const string OwnerFile = "rebase-merge/oxbow";
+
     /// <summary>Refuses to start over another rebase or over uncommitted changes.</summary>
     public void EnsureCanStart()
     {
@@ -84,7 +87,8 @@ public sealed class Rewriter(GitRepository git, string name)
     /// </summary>
     /// <remarks>
     /// Git runs its sequence editor through the shell (sh, on Windows too), giving it the file to edit; the editor
-    /// is <c>cp</c> from the todo written under <c>.git/oxbow/</c>.
+    /// is <c>cp</c> from the todo written under <c>.git/oxbow/</c>. It first copies the state beside git's own, which
+    /// marks the rebase as this rewrite's.
     /// </remarks>
     /// <param name="keepEmpty">Whether a step that changes nothing still makes a commit; otherwise it is dropped.</param>
     public GitResult Rebase(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver, IEnumerable<string> todo, string onto, bool keepEmpty = true)
@@ -92,18 +96,19 @@ public sealed class Rewriter(GitRepository git, string name)
         var path = git.GitPath(TodoFile);
         File.WriteAllLines(path, todo);
         var environment = Environment(rules, driver);
-        environment["GIT_SEQUENCE_EDITOR"] = "cp " + Quote(path.Replace('\\', '/'));
+        environment["GIT_SEQUENCE_EDITOR"] =
+            $"cp {ShellPath(git.GitPath(StateFile))} {ShellPath(git.GitPath(OwnerFile))} && cp {ShellPath(path)}";
         return git.TryRun(["rebase", "--interactive", keepEmpty ? "--empty=keep" : "--empty=drop", onto], environment);
     }
 
     /// <summary>
     /// Continues the stopped rebase with the same configuration. When the rebase is gone, finished or aborted with
-    /// git itself, the rewrite is over: its state is forgotten and nothing is touched, since the branch may have
-    /// moved on since.
+    /// git itself, the rewrite is over, even if another rebase has started since: its state is forgotten and nothing
+    /// is touched, since the branch may have moved on.
     /// </summary>
     public GitResult Continue(IReadOnlyList<DriverRule> rules, IReadOnlyList<string> driver)
     {
-        if (git.RebaseInProgress())
+        if (OwnsRebase())
         {
             return Rebase(rules, driver, "--continue");
         }
@@ -113,16 +118,29 @@ public sealed class Rewriter(GitRepository git, string name)
             $"no {name} in progress: its rebase was finished or aborted with git. The branch is as git left it, and nothing was changed");
     }
 
-    /// <summary>Gives up the rewrite and puts the branch back where it was.</summary>
+    /// <summary>Gives up the rewrite and puts the branch back where it was. A rebase it did not start is left alone.</summary>
     public void Abort()
     {
         Load();
-        if (git.RebaseInProgress())
+        if (OwnsRebase())
         {
             git.Run("rebase", "--abort");
         }
+        else if (git.RebaseInProgress())
+        {
+            Clear();
+            throw new OxbowException(
+                $"no {name} in progress: the rebase in progress is another one, so it was left alone. Finish or abort it with git");
+        }
 
         Clear();
+    }
+
+    // Whether the rebase in progress is the one this rewrite started: the state names its backup, which no other has.
+    private bool OwnsRebase()
+    {
+        var owner = git.GitPath(OwnerFile);
+        return File.Exists(owner) && File.ReadAllText(owner) == File.ReadAllText(git.GitPath(StateFile));
     }
 
     /// <summary>Whether the rebase stopped short, for a conflict or anything else.</summary>
@@ -146,7 +164,7 @@ public sealed class Rewriter(GitRepository git, string name)
     /// <summary>The commit the rebase stopped at, and the files that conflict.</summary>
     public RewriteStop DescribeStop(GitResult rebase)
     {
-        var files = git.Lines("diff", "--name-only", "--diff-filter=U");
+        var files = git.Paths("diff", "-z", "--no-relative", "--name-only", "--diff-filter=U");
         var stopped = git.GitPath("rebase-merge/stopped-sha");
         var done = git.GitPath("rebase-merge/done");
         string? commit = null;
@@ -180,7 +198,7 @@ public sealed class Rewriter(GitRepository git, string name)
             for (var i = 0; i < rules.Count; i++)
             {
                 var rule = rules[i];
-                attributes.Append('/').Append(rule.Path).Append(" merge=oxbow-").Append(i).Append('\n');
+                attributes.Append('/').Append(Literal(rule.Path)).Append(" merge=oxbow-").Append(i).Append('\n');
                 config.Add(($"merge.oxbow-{i}.name", $"oxbow {rule.Strategy}"));
                 config.Add(($"merge.oxbow-{i}.driver",
                     string.Join(' ', [.. driver.Select(Quote), "merge-driver", Quote(rule.Strategy), "%O", "%A", "%B", "%P"])));
@@ -213,10 +231,20 @@ public sealed class Rewriter(GitRepository git, string name)
         var configured = git.TryRun("config", "--path", "core.attributesFile");
         var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
         var xdg = System.Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } x ? x : Path.Combine(home, ".config");
-        var path = configured.ExitCode == 0 ? configured.Output.Trim() : Path.Combine(xdg, "git", "attributes");
+
+        // Git runs a rebase from the root of the working tree, so that is where a relative path starts.
+        var path = configured.ExitCode == 0
+            ? Path.Combine(git.Run("rev-parse", "--show-toplevel"), configured.Output.Trim())
+            : Path.Combine(xdg, "git", "attributes");
         var text = File.Exists(path) ? File.ReadAllText(path) : "";
         return text.Length == 0 || text.EndsWith('\n') ? text : text + "\n";
     }
+
+    // A path as an attributes pattern that matches only itself.
+    private static string Literal(string path) =>
+        string.Concat(path.Select(c => c is '*' or '?' or '[' or '\\' ? $"\\{c}" : c.ToString()));
+
+    private static string ShellPath(string path) => Quote(path.Replace('\\', '/'));
 
     // Git runs a merge driver through the shell (sh, on Windows too): quote each word for it.
     private static string Quote(string word) => "'" + word.Replace("'", "'\\''", StringComparison.Ordinal) + "'";

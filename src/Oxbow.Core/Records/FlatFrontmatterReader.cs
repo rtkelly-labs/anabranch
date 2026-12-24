@@ -57,6 +57,11 @@ public sealed class FlatFrontmatterReader : IFrontmatterReader
         return new Frontmatter(fields, problems);
     }
 
+    /// <summary>A value as a field's text, quoted only when it must be; null when this reader could not read it back.</summary>
+    public static string? Write(string value) =>
+        new[] { value, $"\"{value}\"" }.FirstOrDefault(written =>
+            Instance.Read($"---\nfield: {written}\n---\n") is { Problems.Count: 0 } read && read.Fields["field"].Text == value);
+
     private static FrontmatterValue? Value(string key, string value, List<string> problems)
     {
         if (value.StartsWith('"'))
@@ -85,7 +90,7 @@ public sealed class FlatFrontmatterReader : IFrontmatterReader
             return null;
         }
 
-        var comment = value.IndexOf(" #", StringComparison.Ordinal);
+        var comment = value.StartsWith('#') ? 0 : value.IndexOf(" #", StringComparison.Ordinal);
         if (comment >= 0)
         {
             value = value[..comment].TrimEnd();

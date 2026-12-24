@@ -51,6 +51,10 @@ public sealed class AdoptionMap
             {
                 problems.Add($"line {i + 1}: '{slug}' is not three lower-case words joined by underscores");
             }
+            else if (group is not null && FlatFrontmatterReader.Write(group) is null)
+            {
+                problems.Add($"line {i + 1}: the group '{group}' cannot be written in a record");
+            }
             else if (slugs.TryGetValue(slug, out var other))
             {
                 problems.Add($"line {i + 1}: '{slug}' is already the slug of {other:D4}");

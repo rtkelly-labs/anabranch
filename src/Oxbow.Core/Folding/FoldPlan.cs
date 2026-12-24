@@ -66,14 +66,13 @@ public static class FoldPlan
             }
         }
 
-        if (named.Length >= 7 && named.All(char.IsAsciiHexDigitLower))
+        // Four digits is the shortest hash git takes. One that fits several commits names none of them.
+        if (named.Length >= 4 && named.All(char.IsAsciiHexDigitLower))
         {
-            for (var i = 0; i < before; i++)
+            var matches = Enumerable.Range(0, commits.Count).Where(i => commits[i].Sha.StartsWith(named, StringComparison.Ordinal)).Take(2).ToList();
+            if (matches is [var only] && only < before)
             {
-                if (commits[i].Sha.StartsWith(named, StringComparison.Ordinal))
-                {
-                    return i;
-                }
+                return only;
             }
         }
 

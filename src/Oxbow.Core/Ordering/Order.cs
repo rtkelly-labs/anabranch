@@ -139,6 +139,6 @@ public static class Order
 
         // The working tree is clean after a finished rebase, so --keep moves the branch and the files back safely.
         git.Run("reset", "--keep", backup);
-        return new OrderResult(OrderOutcome.TreeChanged, before, after, backup, [], null, moved);
+        return new OrderResult(OrderOutcome.TreeChanged, before, before, backup, [], null, moved);
     }
 }

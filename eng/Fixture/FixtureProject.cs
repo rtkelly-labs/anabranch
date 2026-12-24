@@ -1,4 +1,5 @@
 using System.Globalization;
+using Oxbow.Core;
 using Oxbow.Core.Git;
 
 namespace Oxbow.Fixture;
@@ -128,12 +129,19 @@ public sealed class FixtureProject
     public static string Map =>
         string.Concat(Changes.OrderBy(change => change.Number).Select(change => $"{change.Number:D4}\t{change.Slug}\t{change.Group}\n"));
 
-    /// <summary>Builds every fixture branch in a new repository at <paramref name="directory"/>.</summary>
+    /// <summary>Builds every fixture branch in a new repository at <paramref name="directory"/>, which must be new or empty.</summary>
     public static FixtureProject Build(string directory)
     {
+        if (File.Exists(directory) || (System.IO.Directory.Exists(directory) && System.IO.Directory.EnumerateFileSystemEntries(directory).Any()))
+        {
+            throw new OxbowException($"'{directory}' is not empty: the fixture is built in a new directory");
+        }
+
         System.IO.Directory.CreateDirectory(directory);
         var project = new FixtureProject(directory);
-        new GitRepository(directory).Run("init", "--quiet", "--initial-branch=" + Upstream);
+
+        // Without the machine's configuration, and with the pinned commits' hash, whatever the machine's default is.
+        project.Git("init", "--quiet", "--object-format=sha1", "--template=", "--initial-branch=" + Upstream);
         File.WriteAllText(project._emptyConfig, "");
         project.Git("config", "core.autocrlf", "false");
         project.Git("config", "commit.gpgsign", "false");

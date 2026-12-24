@@ -39,15 +39,10 @@ public static class RecordConversion
 
         // Only the frontmatter is rewritten, with the record's own line ending; from its closing line on, the
         // text is kept as it is.
-        var first = text.IndexOf('\n', StringComparison.Ordinal);
-        var newline = first > 0 && text[first - 1] == '\r' ? "\r\n" : "\n";
+        var newline = text.AsSpan("---".Length).StartsWith("\r\n") ? "\r\n" : text["---".Length].ToString();
         var lines = text.ReplaceLineEndings("\n").Split('\n');
         var end = Array.IndexOf(lines, "---", 1);
-        var rest = 0;
-        for (var i = 0; i < end; i++)
-        {
-            rest = text.IndexOf('\n', rest) + 1;
-        }
+        var rest = OffsetOfLine(text, end);
 
         var output = new List<string> { lines[0], $"slug: {entry.Slug}" };
         var dropped = new List<DroppedField>();
@@ -85,10 +80,25 @@ public static class RecordConversion
 
         if (entry.Group is { } group)
         {
-            output.Add($"group: {group}");
+            output.Add($"group: {FlatFrontmatterReader.Write(group) ?? throw new OxbowException($"{path}: the group '{group}' cannot be written in a record")}");
         }
 
         return new ConvertedRecord(string.Join(newline, output) + newline + text[rest..], dropped);
+    }
+
+    /// <summary>Where a line that is not empty starts, by the line endings <see cref="FlatFrontmatterReader"/> reads.</summary>
+    private static int OffsetOfLine(string text, int index)
+    {
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            if (index-- == 0)
+            {
+                text.AsSpan().Overlaps(line, out var offset);
+                return offset;
+            }
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(index));
     }
 
     private static string Status(string path, string status) =>

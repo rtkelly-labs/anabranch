@@ -67,4 +67,20 @@ public sealed class FoldPlanTests
     [DataRow("lake(a_b_c): one", "lake(a_b_c): one")]
     public void OnlyATrailingPullRequestNumberIsLeftOut(string subject, string expected) =>
         Assert.AreEqual(expected, FoldPlan.WithoutPullRequest(subject));
+
+    [TestMethod]
+    [DataRow("c1ff", true)]
+    [DataRow("c1f", false)]
+    public void AShortHashNamesItsCommitFromFourDigits(string hash, bool folds) =>
+        Assert.AreEqual(
+            folds ? $"pick {S(0)} | pick {S(1)} | fixup {S(2)}" : $"pick {S(0)} | pick {S(1)} | pick {S(2)}",
+            Todo("lake(a_b_c): one", "lake(d_e_f): two", "fixup! " + hash));
+
+    [TestMethod]
+    public void AHashThatFitsTwoCommitsNamesNeither()
+    {
+        (string, string)[] commits = [("abcd1", "lake(a_b_c): one"), ("abcd2", "lake(d_e_f): two"), ("ffff3", "fixup! abcd")];
+
+        CollectionAssert.AreEqual(new[] { "pick abcd1", "pick abcd2", "pick ffff3" }, FoldPlan.Todo(commits).ToArray());
+    }
 }

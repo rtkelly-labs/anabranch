@@ -48,4 +48,13 @@ public sealed class AdoptionMapTests
             map!.Check([1, 2]).ToArray());
         Assert.IsEmpty(map.Check([1, 3]));
     }
+
+    [TestMethod]
+    public void AGroupNoRecordCouldHoldIsRefused()
+    {
+        var (map, problems) = AdoptionMap.Parse("0001\tpackage_the_library\t\"core\" # legacy\n");
+
+        Assert.IsNull(map);
+        Assert.AreEqual("line 1: the group '\"core\" # legacy' cannot be written in a record", problems.Single());
+    }
 }

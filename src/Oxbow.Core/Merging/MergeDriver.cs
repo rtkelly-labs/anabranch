@@ -1,3 +1,4 @@
+using System.Text;
 using Oxbow.Core.Git;
 
 namespace Oxbow.Core.Merging;
@@ -13,11 +14,14 @@ public static class MergeDriver
     public static bool Run(string strategy, string ancestor, string ours, string theirs, string path, TextWriter log)
     {
         var valueFields = MergeRule.ParseStrategy(strategy);
-        var (oursText, theirsText) = (File.ReadAllText(ours), File.ReadAllText(theirs));
-        var result = KeyedLinesMerge.Merge(File.ReadAllText(ancestor), oursText, theirsText, valueFields);
+        var (oursText, encoding) = Read(ours);
+        var (ancestorText, theirsText) = (Read(ancestor).Text, Read(theirs).Text);
+        var result = ancestorText is null || oursText is null || theirsText is null
+            ? KeyedMergeResult.Declined("it is not UTF-8")
+            : KeyedLinesMerge.Merge(ancestorText, oursText, theirsText, valueFields);
         if (result.Merged is { } merged)
         {
-            File.WriteAllText(ours, merged);
+            File.WriteAllText(ours, merged, encoding);
             return true;
         }
 
@@ -38,11 +42,27 @@ public static class MergeDriver
         {
             // The lines merged, but the keys conflict: the line merge would hide it (the same key twice, say). Both
             // sides are left whole between markers, so the conflict cannot be added by mistake.
-            File.WriteAllText(ours, $"<<<<<<< ours\n{Terminated(oursText)}=======\n{Terminated(theirsText)}>>>>>>> theirs\n");
+            File.WriteAllText(ours, $"<<<<<<< ours\n{Terminated(oursText!)}=======\n{Terminated(theirsText!)}>>>>>>> theirs\n", encoding);
             return false;
         }
 
         return lines.ExitCode == 0;
+    }
+
+    /// <summary>A file's text, null when it is not UTF-8, and the encoding that writes it back: with a byte order mark if it had one.</summary>
+    private static (string? Text, UTF8Encoding Encoding) Read(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var marked = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble);
+        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: marked, throwOnInvalidBytes: true);
+        try
+        {
+            return (encoding.GetString(bytes.AsSpan(marked ? encoding.Preamble.Length : 0)), encoding);
+        }
+        catch (DecoderFallbackException)
+        {
+            return (null, encoding);
+        }
     }
 
     private static string Terminated(string text) => text.Length == 0 || text.EndsWith('\n') ? text : text + "\n";

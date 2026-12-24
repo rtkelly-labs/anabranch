@@ -82,7 +82,7 @@ public static class RecordAdoption
         Directory.CreateDirectory(work);
         var index = Path.Combine(work, "index");
         var environment = new Dictionary<string, string> { ["GIT_INDEX_FILE"] = index };
-        var blobs = new Dictionary<string, (string Sha, IReadOnlyList<DroppedField> Dropped)>(StringComparer.Ordinal);
+        var blobs = new Dictionary<(string Blob, AdoptionEntry Entry), (string Sha, IReadOnlyList<DroppedField> Dropped)>();
         var applied = new SortedDictionary<int, AdoptionEntry>();
         IReadOnlyList<DroppedField> dropped = [];
         var parent = stackBase;
@@ -92,22 +92,29 @@ public static class RecordAdoption
             {
                 git.Run(["read-tree", commit], environment);
                 var converted = new List<DroppedField>();
+                var taken = git.Paths("ls-tree", "-z", "--full-tree", "--name-only", commit, "--", ChangesDirectory + "/").ToHashSet(StringComparer.Ordinal);
                 foreach (var (path, blob, entry) in Records(git, options.Map, from, commit))
                 {
                     applied[entry.Number] = entry;
-                    if (!blobs.TryGetValue(blob, out var written))
+                    var destination = $"{ChangesDirectory}/{entry.Slug}.md";
+                    if (!taken.Add(destination))
+                    {
+                        throw new OxbowException($"{path} would become {destination}, which {commit[..7]} already has; nothing was moved");
+                    }
+
+                    if (!blobs.TryGetValue((blob, entry), out var written))
                     {
                         // The blob as it is: Run would trim its final newline.
                         var record = RecordConversion.Convert(path, git.TryRun("cat-file", "blob", blob).Output, entry, options.Map);
                         var file = Path.Combine(work, "record");
                         File.WriteAllText(file, record.Text);
                         written = (git.Run("hash-object", "-w", "--no-filters", file), record.Dropped);
-                        blobs[blob] = written;
+                        blobs[(blob, entry)] = written;
                     }
 
                     converted.AddRange(written.Dropped);
                     git.Run(["update-index", "--force-remove", path], environment);
-                    git.Run(["update-index", "--add", "--cacheinfo", $"100644,{written.Sha},{ChangesDirectory}/{entry.Slug}.md"], environment);
+                    git.Run(["update-index", "--add", "--cacheinfo", $"100644,{written.Sha},{destination}"], environment);
                 }
 
                 var tree = git.Run(WriteTree, environment);
@@ -141,8 +148,8 @@ public static class RecordAdoption
             }
         }
 
-        var listing = git.TryRun("ls-tree", "--name-only", $"{head}:{from}");
-        foreach (var path in listing.ExitCode == 0 ? listing.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries) : [])
+        var listing = git.TryRun("ls-tree", "-z", "--name-only", $"{head}:{from}");
+        foreach (var path in listing.ExitCode == 0 ? listing.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries) : [])
         {
             if (RecordNumber(path) is { } number)
             {
@@ -156,7 +163,7 @@ public static class RecordAdoption
     /// <summary>The numbered records directly in <paramref name="from"/> at a commit, with their blobs and entries.</summary>
     private static IEnumerable<(string Path, string Blob, AdoptionEntry Entry)> Records(GitRepository git, AdoptionMap map, string from, string commit)
     {
-        foreach (var line in git.Lines("ls-tree", commit, "--", from + "/"))
+        foreach (var line in git.Paths("ls-tree", "-z", "--full-tree", commit, "--", from + "/"))
         {
             // <mode> SP <type> SP <sha> TAB <path>
             var tab = line.IndexOf('\t', StringComparison.Ordinal);
@@ -201,7 +208,7 @@ public static class RecordAdoption
     /// <summary>Fails the adoption, before anything moves, if a commit changed any path but its records.</summary>
     private static void EnsureOnlyRecordsChanged(GitRepository git, string original, string rewritten, string from)
     {
-        foreach (var path in git.Lines("diff-tree", "-r", "--name-only", "--no-renames", original, rewritten))
+        foreach (var path in git.Paths("diff-tree", "-z", "-r", "--name-only", "--no-renames", original, rewritten))
         {
             var directory = Path.GetDirectoryName(path)?.Replace('\\', '/') ?? "";
             var record = (directory == from && RecordNumber(Path.GetFileName(path)) is not null)

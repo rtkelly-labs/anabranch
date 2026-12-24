@@ -91,7 +91,7 @@ public static class Isolation
 
     private static bool OnlyRecordsConflict(GitRepository tree, string records)
     {
-        var conflicted = tree.Lines("-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=U");
+        var conflicted = tree.Paths("diff", "-z", "--name-only", "--diff-filter=U");
         return conflicted.Count > 0 && conflicted.All(file => file.StartsWith(records, StringComparison.Ordinal));
     }
 }

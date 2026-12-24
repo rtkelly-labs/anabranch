@@ -5,9 +5,9 @@ namespace Oxbow.Core.Git;
 /// <summary>The stack as git has it.</summary>
 public sealed class GitStackSource(GitRepository git) : IStackSource
 {
-    // Paths as they are, not quoted, and a rename as the two paths it touches.
+    // Paths as they are (-z) and from the root, whatever the user's configuration; a rename as the two paths it touches.
     private static readonly string[] Log =
-        ["-c", "core.quotePath=false", "log", "--reverse", "--no-merges", "--no-renames", "--name-only"];
+        ["log", "-z", "--reverse", "--no-merges", "--no-renames", "--no-relative", "--name-only"];
 
     public string Resolve(string revision) => git.Resolve(revision);
 
@@ -15,14 +15,18 @@ public sealed class GitStackSource(GitRepository git) : IStackSource
 
     public IReadOnlyList<StackCommit> CommitsBetween(string stackBase, string head)
     {
-        // \x1e starts a commit and \x1f ends its hash; --name-only lists its files after the subject.
+        // \x1e starts a commit, \x1f ends its hash and NUL its subject. Its files follow on the next line, each ended by NUL.
         string[] args = [.. Log, "--format=%x1e%H%x1f%s", $"{stackBase}..{head}"];
         var commits = new List<StackCommit>();
         foreach (var entry in git.Run(args).Split('\x1e', StringSplitOptions.RemoveEmptyEntries))
         {
-            var lines = entry.Split('\n');
-            var header = lines[0].Split('\x1f', 2);
-            commits.Add(new StackCommit(header[0], header[1], [.. lines.Skip(1).Where(line => line.Length > 0)]));
+            var end = entry.IndexOf('\0', StringComparison.Ordinal);
+            var header = entry[..end].Split('\x1f', 2);
+            var files = entry[(end + 1)..];
+            commits.Add(new StackCommit(
+                header[0],
+                header[1],
+                (files.StartsWith('\n') ? files[1..] : files).Split('\0', StringSplitOptions.RemoveEmptyEntries)));
         }
 
         return commits;
@@ -34,7 +38,7 @@ public sealed class GitStackSource(GitRepository git) : IStackSource
     public IReadOnlyDictionary<string, string> FilesUnder(string revision, string directory)
     {
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var path in git.Lines("-c", "core.quotePath=false", "ls-tree", "--full-tree", "-r", "--name-only", revision, "--", directory))
+        foreach (var path in git.Paths("ls-tree", "-z", "--full-tree", "-r", "--name-only", revision, "--", directory))
         {
             string[] args = ["cat-file", "blob", $"{revision}:{path}"];
             var result = git.TryRun(args);
@@ -45,6 +49,6 @@ public sealed class GitStackSource(GitRepository git) : IStackSource
     }
 
     public IReadOnlySet<string> Paths(string revision) =>
-        git.Lines("-c", "core.quotePath=false", "ls-tree", "--full-tree", "-r", "--name-only", revision)
+        git.Paths("ls-tree", "-z", "--full-tree", "-r", "--name-only", revision)
             .ToHashSet(StringComparer.Ordinal);
 }

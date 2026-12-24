@@ -64,4 +64,13 @@ public sealed class PullRequestRulesTests
     [TestMethod]
     public void AFixupOfAChangeWithNoRecordFails() =>
         CollectionAssert.AreEqual(new[] { FindingCode.FixupOrphan }, Codes("fixup! fork(fix_a_thing): Fix it", ["src/a.cs"]));
+
+    [TestMethod]
+    public void AFixupThatBreaksItsChangesRecordFails()
+    {
+        string Only(string text) => Codes("fixup! fork(fix_a_thing): Fix it", ["changes/fix_a_thing.md"], ("changes/fix_a_thing.md", text)).Distinct().Single();
+
+        Assert.AreEqual(FindingCode.RecordInvalid, Only("no frontmatter"));
+        Assert.AreEqual(FindingCode.RecordName, Only(Record("fix_b_thing")));
+    }
 }

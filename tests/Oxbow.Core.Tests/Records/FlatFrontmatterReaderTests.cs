@@ -13,6 +13,8 @@ public sealed class FlatFrontmatterReaderTests
     [DataRow("key: \"quoted # kept\" # dropped", "quoted # kept")]
     [DataRow("key: \"\"", "")]
     [DataRow("key: a: b", "a: b")]
+    [DataRow("key: # comment", "")]
+    [DataRow("key: \"# quoted\"", "# quoted")]
     public void ReadsText(string line, string expected)
     {
         var frontmatter = FlatFrontmatterReader.Instance.Read($"---\n{line}\n---\n");
@@ -55,4 +57,15 @@ public sealed class FlatFrontmatterReaderTests
         Assert.IsEmpty(frontmatter.Problems);
         CollectionAssert.AreEqual(new[] { "key" }, frontmatter.Fields.Keys.ToArray());
     }
+
+    [TestMethod]
+    [DataRow("packaging", "packaging")]
+    [DataRow("core # legacy", "\"core # legacy\"")]
+    [DataRow("# legacy", "\"# legacy\"")]
+    [DataRow("[core]", "\"[core]\"")]
+    [DataRow("'core'", "\"'core'\"")]
+    [DataRow("\"core\" # \\", null)]
+    [DataRow("two\nlines", null)]
+    public void WritesAValueItCanReadBackOrNone(string value, string? expected) =>
+        Assert.AreEqual(expected, FlatFrontmatterReader.Write(value));
 }

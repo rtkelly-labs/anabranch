@@ -75,4 +75,34 @@ public sealed class MergeDriverTests
         File.WriteAllText(paths.Item3, theirs);
         return paths;
     }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void AByteOrderMarkIsKeptWhenThereIsOne(bool marked)
+    {
+        static string Manifest(string sha) => $"[\n  {{\"member\": \"é\", \"sha256\": \"{sha}\"}}\n]\n";
+        var (ancestor, ours, theirs) = Files(Manifest("old"), Manifest("old"), Manifest("new"));
+        var encoding = new System.Text.UTF8Encoding(marked);
+        File.WriteAllText(ours, Manifest("old"), encoding);
+        using var log = new StringWriter();
+
+        Assert.IsTrue(MergeDriver.Run(Strategy, ancestor, ours, theirs, "manifest.json", log), log.ToString());
+        CollectionAssert.AreEqual((byte[])[.. encoding.Preamble, .. encoding.GetBytes(Manifest("new"))], File.ReadAllBytes(ours));
+    }
+
+    [TestMethod]
+    public void AFileThatIsNotUtf8IsMergedByLines()
+    {
+        var (ancestor, ours, theirs) = Files("", "", "");
+        byte[] text = [.. "a\nb\nc\nd\n"u8, 0xE9, (byte)'\n'];
+        File.WriteAllBytes(ancestor, text);
+        File.WriteAllBytes(ours, text);
+        File.WriteAllBytes(theirs, [(byte)'A', .. text[1..]]);
+        using var log = new StringWriter();
+
+        Assert.IsTrue(MergeDriver.Run(Strategy, ancestor, ours, theirs, "notes.txt", log));
+        CollectionAssert.AreEqual((byte[])[(byte)'A', .. text[1..]], File.ReadAllBytes(ours));
+        Assert.Contains("not UTF-8", log.ToString());
+    }
 }

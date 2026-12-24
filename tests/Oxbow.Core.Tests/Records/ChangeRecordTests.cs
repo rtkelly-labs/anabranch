@@ -145,4 +145,15 @@ public sealed class ChangeRecordTests
         $"---\nslug: {slug}\ntitle: \"T\"\nkind: {kind}\nstatus: {status}\n{extra}\n---\n";
 
     private static string Describe(RecordResult result) => string.Join("; ", result.Problems);
+
+    [TestMethod]
+    [DataRow("group")]
+    [DataRow("upstream")]
+    [DataRow("wave")]
+    public void AListWhereOneValueBelongsIsAProblem(string field)
+    {
+        var result = ChangeRecord.Parse(Path, $"---\nslug: physical_clr_types\ntitle: T\nkind: code\nstatus: fork-only\n{field}: [encodings]\n---\n");
+
+        Assert.AreEqual($"{field} is a list, not one value", result.Problems.Single().Message);
+    }
 }

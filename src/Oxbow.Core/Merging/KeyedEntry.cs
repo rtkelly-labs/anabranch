@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace Oxbow.Core.Merging;
@@ -17,7 +18,7 @@ internal sealed record KeyedEntry(string Key, string Text, IReadOnlyDictionary<s
         var identity = fields
             .Where(field => !valueFields.Contains(field.Name))
             .OrderBy(field => field.Name, StringComparer.Ordinal)
-            .Select(field => $"\"{field.Name}\": {field.Raw}");
+            .Select(field => $"\"{JsonEncodedText.Encode(field.Name, JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\": {field.Raw}");
         var values = fields.Where(field => valueFields.Contains(field.Name)).ToDictionary(field => field.Name);
         return new KeyedEntry($"{{{string.Join(", ", identity)}}}", text, values);
     }
@@ -65,8 +66,9 @@ internal sealed record JsonField(string Name, string Raw, int Start)
 
             return reader.TokenType == JsonTokenType.EndObject && !reader.Read() ? fields : null;
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or InvalidOperationException)
         {
+            // InvalidOperationException is a name that is not text, such as "\uDEAD" alone.
             return null;
         }
     }

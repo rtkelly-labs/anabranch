@@ -4,7 +4,8 @@ namespace Oxbow.Core.Stack;
 
 /// <summary>
 /// What a pull request into the stack must satisfy. It is squash-merged, so its own commits are not the stack's:
-/// its title becomes the one commit's subject and must name a change, and a new change must bring its record.
+/// its title becomes the one commit's subject and must name a change, whose record must be valid; a new change must
+/// bring its record.
 /// Pure: the caller reads the pull request.
 /// </summary>
 public static class PullRequestRules
@@ -28,9 +29,9 @@ public static class PullRequestRules
         {
             case FixupSubject fixup:
                 // A list, not [..]: a one-element collection expression makes a compiler type outside Oxbow.Core.
-                return read(RecordPath(settings, fixup.Slug)) is null
-                    ? new List<Finding> { Problem(FindingCode.FixupOrphan, $"'{title}' fixes {prefix}({fixup.Slug}), which has no record {RecordPath(settings, fixup.Slug)}", fixup.Slug) }
-                    : [];
+                return read(RecordPath(settings, fixup.Slug)) is { } fixedRecord
+                    ? CheckRecord(settings, fixup.Slug, fixedRecord)
+                    : new List<Finding> { Problem(FindingCode.FixupOrphan, $"'{title}' fixes {prefix}({fixup.Slug}), which has no record {RecordPath(settings, fixup.Slug)}", fixup.Slug) };
 
             case ChangeSubject change:
                 return CheckChange(settings, change.Slug, changed, read);
@@ -67,6 +68,15 @@ public static class PullRequestRules
                 slug));
         }
 
+        findings.AddRange(CheckRecord(settings, slug, text));
+        return findings;
+    }
+
+    /// <summary>The record the title names must be valid, and that change's.</summary>
+    private static List<Finding> CheckRecord(StackSettings settings, string slug, string text)
+    {
+        var path = RecordPath(settings, slug);
+        var findings = new List<Finding>();
         var result = ChangeRecord.Parse(path, text);
         findings.AddRange(result.Problems.Select(problem => Problem(FindingCode.RecordInvalid, problem.ToString(), slug)));
         if (result.Record is { } record && !string.Equals(record.Slug, slug, StringComparison.Ordinal))

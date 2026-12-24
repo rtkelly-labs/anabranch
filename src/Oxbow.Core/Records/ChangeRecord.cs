@@ -116,6 +116,9 @@ public sealed record ChangeRecord(
         var kind = OneOf(fields, "kind", Kinds, required: true, problems);
         var evidence = OneOf(fields, "evidence", Evidences, required: false, problems) ?? ChangeEvidence.FailingTest;
         var dependsOn = ReadDependsOn(fields, slug, problems);
+        var group = Optional(fields, "group", problems);
+        var upstream = Optional(fields, "upstream", problems);
+        var wave = Optional(fields, "wave", problems);
 
         if (problems.Count > 0)
         {
@@ -130,9 +133,9 @@ public sealed record ChangeRecord(
             status!.Value,
             dependsOn,
             evidence,
-            Optional(fields, "group"),
-            Optional(fields, "upstream"),
-            Optional(fields, "wave"));
+            group,
+            upstream,
+            wave);
         return new RecordResult(record, []);
     }
 
@@ -153,8 +156,20 @@ public sealed record ChangeRecord(
         return text;
     }
 
-    private static string? Optional(IReadOnlyDictionary<string, FrontmatterValue> fields, string key) =>
-        fields.TryGetValue(key, out var value) && value.Text is { Length: > 0 } text ? text : null;
+    private static string? Optional(IReadOnlyDictionary<string, FrontmatterValue> fields, string key, List<string> problems)
+    {
+        if (!fields.TryGetValue(key, out var value))
+        {
+            return null;
+        }
+
+        if (value.Items is not null)
+        {
+            problems.Add($"{key} is a list, not one value");
+        }
+
+        return value.Text is { Length: > 0 } text ? text : null;
+    }
 
     private static T? OneOf<T>(
         IReadOnlyDictionary<string, FrontmatterValue> fields,

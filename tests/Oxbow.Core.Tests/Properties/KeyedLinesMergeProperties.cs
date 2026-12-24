@@ -26,7 +26,7 @@ public sealed class KeyedLinesMergeProperties
         });
 
     private static string Text(SortedDictionary<int, int> entries) =>
-        "[\n" + string.Join(",\n", entries.Select(e => $"  {{\"file\": \"A.cs\", \"member\": \"M{e.Key}\", \"sha256\": \"h{e.Value}\"}}")) + "\n]\n";
+        entries.Count == 0 ? "[\n]\n" : "[\n" + string.Join(",\n", entries.Select(e => $"  {{\"file\": \"A.cs\", \"member\": \"M{e.Key}\", \"sha256\": \"h{e.Value}\"}}")) + "\n]\n";
 
     [TestMethod]
     public void NothingChangedMergesToTheSameText() =>

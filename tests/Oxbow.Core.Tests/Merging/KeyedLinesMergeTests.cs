@@ -109,4 +109,28 @@ public sealed class KeyedLinesMergeTests
         Assert.IsNull(result.Merged);
         Assert.IsNotEmpty(result.Conflicts);
     }
+
+    [TestMethod]
+    public void AFieldNameThatSpellsTwoFieldsIsNotThoseTwo()
+    {
+        var two = "{\"a\": 1, \"b\": 2, \"sha256\": \"old\"}";
+        var one = "{\"a\\\": 1, \\\"b\": 2, \"sha256\": \"old\"}";
+
+        var result = KeyedLinesMerge.Merge(Manifest(two), Manifest(two.Replace("old", "new", StringComparison.Ordinal)), Manifest(one), Sha);
+
+        Assert.IsNull(result.Merged, "theirs replaced the entry ours changed");
+        Assert.HasCount(1, result.Conflicts);
+    }
+
+    [TestMethod]
+    public void AFieldNameThatIsNotTextIsDeclined()
+    {
+        var text = Manifest("{\"\\uDEAD\": 1}");
+
+        Assert.IsNotNull(KeyedLinesMerge.Merge(text, text, text, Sha).NotKeyed);
+    }
+
+    [TestMethod]
+    public void AnEmptyManifestMerges() =>
+        Assert.AreEqual(Manifest(E("M1", "x")), KeyedLinesMerge.Merge("[\n]\n", "[\n]\n", Manifest(E("M1", "x")), Sha).Merged);
 }

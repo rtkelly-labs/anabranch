@@ -1,3 +1,4 @@
+using Oxbow.Core.Folding;
 using Oxbow.Core.Git;
 using Oxbow.Core.Records;
 using Oxbow.Core.Stack;
@@ -63,6 +64,12 @@ public static class Verify
             throw new OxbowException($"{snapshot.Settings.Prefix}({slug}) is not a code change in the stack");
         }
 
+        // Folding finds a fixup's change by hash too; here it would silently be left out of the change it fixes.
+        if (snapshot.Commits.FirstOrDefault(commit => snapshot.SubjectOf(commit) is OtherSubject && FoldPlan.IsFixup(commit.Subject)) is { } unnamed)
+        {
+            throw new OxbowException($"{unnamed.ShortSha} '{unnamed.Subject}' does not name its change by slug: fold it before verifying");
+        }
+
         var changes = snapshot.Settings.ChangesDirectory;
         var commits = Isolation.WithDependencies(snapshot, slug);
         var own = commits.Where(commit => Isolation.SlugOf(snapshot, commit) == slug).ToList();
@@ -106,20 +113,7 @@ public static class Verify
                     return new VerifyResult(slug, VerifyOutcome.DoesNotApply, $"'{stuck.Subject}' does not apply without the change");
                 }
 
-                foreach (var file in code)
-                {
-                    var source = Path.Combine(without, file);
-                    var target = Path.Combine(with, file);
-                    if (File.Exists(source))
-                    {
-                        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                        File.Copy(source, target, overwrite: true);
-                    }
-                    else if (File.Exists(target))
-                    {
-                        File.Delete(target);
-                    }
-                }
+                Restore(code, without, with);
             }
             finally
             {
@@ -136,6 +130,29 @@ public static class Verify
         }
     }
 
+    /// <summary>Puts files back as they are in <paramref name="from"/>: copied, or deleted when it has none.</summary>
+    private static void Restore(IReadOnlyList<string> files, string from, string to)
+    {
+        // Every one is deleted first, so a file and a directory of the same name never meet.
+        foreach (var target in files.Select(file => Path.Combine(to, file)).Where(File.Exists))
+        {
+            File.Delete(target);
+        }
+
+        foreach (var file in files.Where(file => File.Exists(Path.Combine(from, file))))
+        {
+            var target = Path.Combine(to, file);
+            if (Directory.Exists(target))
+            {
+                // The change made this file a directory; what is left in it, such as build output, goes with it.
+                Directory.Delete(target, recursive: true);
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(Path.Combine(from, file), target);
+        }
+    }
+
     private static string Count(int files) => files == 1 ? "1 file" : $"{files} files";
 
     private static bool IsUnder(string file, string directory) =>
@@ -143,9 +160,19 @@ public static class Verify
 
     private static string Worktree(GitRepository git, string scratch, string at)
     {
-        var path = Path.Combine(scratch, "oxbow-verify-" + Guid.NewGuid().ToString("n")[..12]);
-        git.Run("worktree", "add", "--quiet", "--detach", path, at);
-        return path;
+        // A full path: git would read a relative one from the repository, and the rest of this from the process.
+        var path = Path.GetFullPath(Path.Combine(scratch, "oxbow-verify-" + Guid.NewGuid().ToString("n")[..12]));
+        try
+        {
+            git.Run("worktree", "add", "--quiet", "--detach", path, at);
+            return path;
+        }
+        catch (GitException)
+        {
+            // Git keeps the working tree when only its post-checkout hook failed.
+            Remove(git, path);
+            throw;
+        }
     }
 
     private static void Remove(GitRepository git, string path)

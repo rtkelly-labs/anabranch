@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Oxbow.Core.Adoption;
 using Oxbow.Core.Folding;
 using Oxbow.Core.Git;
@@ -19,7 +20,8 @@ namespace Oxbow.Core.Tests.Fuzz;
 /// <remarks>
 /// <c>OXBOW_FUZZ_ITERATIONS</c> is how many inputs each target gets (3000 unless set), <c>OXBOW_FUZZ_SEED</c> the
 /// seed (1 unless set, so a pull request's run is repeatable; the scheduled run takes a new seed each time). A
-/// failure names the seed and the iteration, and writes the input under <c>OXBOW_FUZZ_CRASHES</c> when that is set.
+/// failure names the seed and the iteration, and writes the input under <c>OXBOW_FUZZ_CRASHES</c> when that is set:
+/// a line for each text the target takes, escaped so that every character survives.
 /// </remarks>
 [TestClass]
 public sealed class FuzzTests
@@ -27,33 +29,33 @@ public sealed class FuzzTests
     private static readonly HashSet<string> Sha = new(StringComparer.Ordinal) { "sha256" };
     private static readonly Lazy<Corpus> Seeds = new(Corpus.FromFixture);
 
-    /// <summary>The targets: a name, the corpus it mutates, and what must hold for any text at all.</summary>
-    private static readonly Dictionary<string, (Func<Corpus, IReadOnlyList<string>> Corpus, Action<string, Mutator> Run)> All = new(StringComparer.Ordinal)
+    /// <summary>The targets: a name, the corpus it mutates, how many texts it takes, and what must hold for any text at all.</summary>
+    private static readonly Dictionary<string, (Func<Corpus, IReadOnlyList<string>> Corpus, int Texts, Action<IReadOnlyList<string>> Run)> All = new(StringComparer.Ordinal)
     {
-        ["record"] = (corpus => corpus.Records, (text, mutator) =>
+        ["record"] = (corpus => corpus.Records, 1, One(text =>
         {
             var (record, problems) = ChangeRecord.Parse("changes/a_b_c.md", text);
             Assert.IsTrue(record is not null || problems.Count > 0, "a record is read, or something is said about it");
         }
-        ),
-        ["frontmatter"] = (corpus => corpus.Records, (text, mutator) => Assert.IsNotNull(FlatFrontmatterReader.Instance.Read(text))),
-        ["keyed-merge"] = (corpus => corpus.Manifests, (text, mutator) =>
+        )),
+        ["frontmatter"] = (corpus => corpus.Records, 1, One(text => Assert.IsNotNull(FlatFrontmatterReader.Instance.Read(text)))),
+        ["keyed-merge"] = (corpus => corpus.Manifests, 3, texts =>
         {
-            var result = KeyedLinesMerge.Merge(text, mutator.Next(), mutator.Next(), Sha);
+            var result = KeyedLinesMerge.Merge(texts[0], texts[1], texts[2], Sha);
             if (result.Merged is { } merged)
             {
                 Assert.AreEqual(merged, KeyedLinesMerge.Merge(merged, merged, merged, Sha).Merged, "what a clean merge writes, it can read");
             }
         }
         ),
-        ["merge-rule"] = (corpus => corpus.Rules, (text, mutator) => Assert.IsNotNull(MergeRule.Parse(text))),
-        ["adoption-map"] = (corpus => corpus.Maps, (text, mutator) =>
+        ["merge-rule"] = (corpus => corpus.Rules, 1, One(text => Assert.IsNotNull(MergeRule.Parse(text)))),
+        ["adoption-map"] = (corpus => corpus.Maps, 1, One(text =>
         {
             var (map, problems) = AdoptionMap.Parse(text);
             Assert.AreEqual(map is null, problems.Count > 0, "a map is read, or its problems are listed, never both");
         }
-        ),
-        ["subject"] = (corpus => corpus.Messages, (text, mutator) =>
+        )),
+        ["subject"] = (corpus => corpus.Messages, 1, One(text =>
         {
             Assert.IsNotNull(Subject.Parse(FixtureProject.Prefix, text));
             Assert.IsNotNull(FoldPlan.WithoutPullRequest(text));
@@ -65,13 +67,13 @@ public sealed class FuzzTests
                 Assert.AreEqual(text, rewritten, "a message that names no numbered change is left as it is");
             }
         }
-        ),
-        ["record-conversion"] = (corpus => corpus.NumberedRecords, (text, mutator) =>
+        )),
+        ["record-conversion"] = (corpus => corpus.NumberedRecords, 1, One(text =>
         {
             var map = AdoptionMap.Parse(FixtureProject.Map).Map!;
             Assert.IsNotNull(RecordConversion.Convert("docs/changes/0002-count-empty-lines.md", text, map.Find(2)!, map).Text);
         }
-        ),
+        )),
     };
 
     [ClassCleanup]
@@ -85,17 +87,19 @@ public sealed class FuzzTests
     {
         var seed = Setting("OXBOW_FUZZ_SEED", 1);
         var iterations = Setting("OXBOW_FUZZ_ITERATIONS", 3000);
-        var (corpus, run) = All[target];
+        var (corpus, texts, run) = All[target];
         var mutator = new Mutator(new Random(unchecked((seed * 397) + target.Sum(c => c))), corpus(Seeds.Value));
         foreach (var text in corpus(Seeds.Value))
         {
-            Hold(target, text, mutator, run, "the corpus itself");
+            Hold(target, [text, .. More(texts - 1)], run, "the corpus itself");
         }
 
         for (var iteration = 0; iteration < iterations; iteration++)
         {
-            Hold(target, mutator.Next(), mutator, run, $"OXBOW_FUZZ_SEED={seed}, iteration {iteration}");
+            Hold(target, More(texts), run, $"OXBOW_FUZZ_SEED={seed}, iteration {iteration}");
         }
+
+        string[] More(int count) => [.. Enumerable.Range(0, count).Select(_ => mutator.Next())];
     }
 
     [TestMethod]
@@ -106,19 +110,43 @@ public sealed class FuzzTests
         {
             var target = Path.GetFileName(directory);
             Assert.IsTrue(All.ContainsKey(target), $"Fuzz/Regressions/{target} names no fuzz target");
-            var corpus = All[target].Corpus(Seeds.Value);
             foreach (var file in Directory.EnumerateFiles(directory).Order(StringComparer.Ordinal))
             {
-                Hold(target, File.ReadAllText(file), new Mutator(new Random(1), corpus), All[target].Run, Path.GetFileName(file));
+                var texts = Load(file);
+                Assert.HasCount(All[target].Texts, texts, $"{file} has a line for each text {target} takes");
+                Hold(target, texts, All[target].Run, Path.GetFileName(file));
             }
         }
     }
 
-    private static void Hold(string target, string text, Mutator mutator, Action<string, Mutator> run, string where)
+    [TestMethod]
+    public void ASavedInputLoadsAsItWas()
+    {
+        string[] texts = ["", "a\r\nb\\u0041 \"é\" \u2028", "half a pair: \uD800"];
+        var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            Save(file, texts);
+            CollectionAssert.AreEqual(texts, Load(file));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    private static Action<IReadOnlyList<string>> One(Action<string> run) => texts => run(texts[0]);
+
+    // A line for each text, escaped: half a surrogate pair cannot be written as UTF-8, and a line ending must be kept.
+    private static void Save(string file, IReadOnlyList<string> texts) => File.WriteAllLines(file, texts.Select(Escape));
+
+    private static string[] Load(string file) => [.. File.ReadAllLines(file).Select(Regex.Unescape)];
+
+    private static void Hold(string target, IReadOnlyList<string> texts, Action<IReadOnlyList<string>> run, string where)
     {
         try
         {
-            run(text, mutator);
+            run(texts);
         }
         catch (Exception e) when (e is OxbowException or FormatException)
         {
@@ -129,23 +157,36 @@ public sealed class FuzzTests
 #pragma warning restore CA1031
         {
             var saved = "";
+            var escaped = texts.Select(Escape).ToList();
             if (Environment.GetEnvironmentVariable("OXBOW_FUZZ_CRASHES") is { Length: > 0 } crashes)
             {
-                Directory.CreateDirectory(Path.Combine(crashes, target));
-                var file = Path.Combine(crashes, target, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..16] + ".txt");
-                File.WriteAllText(file, text);
-                saved = $"\nThe input is in {file}.";
+                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join('\n', escaped)));
+                var file = Path.Combine(crashes, target, Convert.ToHexString(hash)[..16] + ".txt");
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    Save(file, texts);
+                    saved = $"\nThe input is in {file}.";
+                }
+                catch (Exception unsaved) when (unsaved is IOException or UnauthorizedAccessException)
+                {
+                    // What broke matters more than where it is kept.
+                    saved = $"\nThe input could not be saved: {unsaved.Message}";
+                }
             }
 
-            Assert.Fail($"{target} broke on an input ({where}): {e.GetType().Name}: {e.Message}{saved}\nThe input, escaped:\n{Escape(text)}");
+            var shown = string.Join("\n", escaped.Select(text => text.Length > 1000 ? text[..1000] + "..." : text));
+            Assert.Fail($"{target} broke on an input ({where}): {e.GetType().Name}: {e.Message}{saved}\nThe input, escaped, a line for each text:\n{shown}");
         }
     }
 
     private static string Escape(string text) =>
-        string.Concat(text.Take(600).Select(c => c is >= ' ' and < (char)127 and not '\\' ? c.ToString() : c == '\n' ? "\\n\n" : $"\\u{(int)c:x4}"));
+        string.Concat(text.Select(c => c is >= ' ' and < (char)127 and not '\\' ? c.ToString() : c == '\n' ? "\\n" : $"\\u{(int)c:x4}"));
 
     private static int Setting(string name, int otherwise) =>
-        int.TryParse(Environment.GetEnvironmentVariable(name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : otherwise;
+        long.TryParse(Environment.GetEnvironmentVariable(name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+            ? unchecked((int)value) // A CI run's id, which the scheduled seed is, is longer than an int.
+            : otherwise;
 
     /// <summary>The fixture's own text, by kind: what the mutations start from.</summary>
     private sealed record Corpus(

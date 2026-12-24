@@ -41,6 +41,7 @@ public sealed class RecordConversionTests
     [TestMethod]
     [DataRow("---\r\ntitle: Fix\r\nstatus: fork-only\r\n---\r\nBody\r\nmore", "---\r\nslug: fix_page_reads\r\ntitle: Fix\r\nstatus: fork-only\r\n---\r\nBody\r\nmore")]
     [DataRow("---\ntitle: Fix\nstatus: fork-only\n---\nBody\r\n\n\n", "---\nslug: fix_page_reads\ntitle: Fix\nstatus: fork-only\n---\nBody\r\n\n\n")]
+    [DataRow("---\rtitle: Fix\rstatus: fork-only\r---\rBody\r", "---\rslug: fix_page_reads\rtitle: Fix\rstatus: fork-only\r---\rBody\r")]
     [DataRow("---\ntitle: Fix\nstatus: fork-only\n---", "---\nslug: fix_page_reads\ntitle: Fix\nstatus: fork-only\n---")]
     public void TheBodyIsKeptByteForByteAndTheFrontmatterKeepsItsLineEnding(string text, string expected) =>
         Assert.AreEqual(expected, RecordConversion.Convert("docs/changes/0002-fix.md", text, Map.Find(2)!, Map).Text);
@@ -70,5 +71,15 @@ public sealed class RecordConversionTests
             RecordConversion.Convert("docs/changes/0002-fix.md", "---\ntitle: Fix\nstatus: fork-only\ndepends_on: [7]\n---\n", Map.Find(2)!, Map));
 
         Assert.AreEqual("docs/changes/0002-fix.md: depends_on names 7, which is not in the map", error.Message);
+    }
+
+    [TestMethod]
+    public void AGroupIsQuotedWhenARecordNeedsIt()
+    {
+        var map = AdoptionMap.Parse("0002\tfix_page_reads\tcore # legacy\n").Map!;
+
+        var converted = RecordConversion.Convert("docs/changes/0002-fix.md", "---\ntitle: Fix\nkind: code\nstatus: fork-only\n---\n", map.Find(2)!, map);
+
+        Assert.AreEqual("core # legacy", ChangeRecord.Parse("changes/fix_page_reads.md", converted.Text).Record!.Group);
     }
 }
