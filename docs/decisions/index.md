@@ -44,3 +44,4 @@ says which. A new decision takes the next number.
 | 22 | [Central package management, updated by Renovate](0022-central-package-management-updated-by-renovate.md) | 3 November 2026 |
 | 23 | [System.CommandLine for arguments; Spectre.Console for output, plain for agents](0023-system-commandline-for-arguments-spectre-console.md) | 3 November 2026 |
 | 24 | [Behaviour is specified as Reqnroll features](0024-behaviour-is-specified-as-reqnroll.md) | 3 November 2026 |
+| 25 | [Oxbow is renamed Anabranch](0025-oxbow-is-renamed-anabranch.md) (replaces 21) | 24 December 2026 |
