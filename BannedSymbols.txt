@@ -1,0 +1,24 @@
+# APIs that have one home in Oxbow. Anywhere else they are an error (RS0030).
+# Format: <DocumentationId>;<Message>. Help: https://github.com/dotnet/roslyn-analyzers/blob/main/src/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md
+# A permitted use says why, with `#pragma warning disable RS0030 // <reason>` around it.
+
+# The console belongs to the composition root: Program and Output. Everything else writes to the TextWriter or
+# IAnsiConsole it is given, so tests can read it.
+T:System.Console;Write to the TextWriter or IAnsiConsole you were given; only Program and Output touch the console.
+T:Spectre.Console.AnsiConsole;Use the IAnsiConsole that Output creates; the static AnsiConsole writes to the real console.
+
+# Processes belong to the git port. Oxbow runs git and nothing else, through GitRepository.
+T:System.Diagnostics.Process;Run git through Oxbow.Core.Git.GitRepository.
+T:System.Diagnostics.ProcessStartInfo;Run git through Oxbow.Core.Git.GitRepository.
+
+# The clock is a dependency. Take a TimeProvider so tests can fix the time.
+P:System.DateTime.Now;Take a TimeProvider and call GetUtcNow().
+P:System.DateTime.UtcNow;Take a TimeProvider and call GetUtcNow().
+P:System.DateTime.Today;Take a TimeProvider and call GetUtcNow().
+P:System.DateTimeOffset.Now;Take a TimeProvider and call GetUtcNow().
+P:System.DateTimeOffset.UtcNow;Take a TimeProvider and call GetUtcNow().
+
+# The command line is declared with DotMake.CommandLine (rig's ADR 0023): [CliCommand] classes with [CliOption] and
+# [CliArgument] properties. Its source generator writes the System.CommandLine code, and .globalconfig exempts
+# generated code. System.CommandLine itself arrives only through DotMake; Cli is the one hand-written file that uses it.
+N:System.CommandLine;Declare commands with DotMake.CommandLine: a [CliCommand] class with [CliOption] and [CliArgument] properties.
