@@ -18,6 +18,9 @@ public sealed class RecordProperties
                 var kinds = new[] { ChangeKind.Code, ChangeKind.Addition };
                 var statuses = new[] { ChangeStatus.ForkOnly, ChangeStatus.Offered, ChangeStatus.Released };
                 var quoted = title.Replace("\"", "", StringComparison.Ordinal);
+
+                // A record that names itself is refused, so it is not one that reads back.
+                needs = [.. needs.Where(need => need != slug)];
                 var text = string.Join(newline, [
                     "---",
                     $"slug: {slug}",
