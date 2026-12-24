@@ -1,10 +1,11 @@
+using System.Text.Json;
 using Reqnroll;
 
 namespace Oxbow.Tests.Steps;
 
 /// <summary>Runs the command in memory, with an environment and terminal the scenario sets up.</summary>
 [Binding]
-public sealed class CliSteps
+public sealed class CliSteps(ScenarioRepository repo)
 {
     private const char Escape = '\u001b';
 
@@ -21,9 +22,15 @@ public sealed class CliSteps
     public void GivenTheErrorOutputIsRedirected() => _errorRedirected = true;
 
     [When("I run {string}")]
-    public void WhenIRun(string commandLine)
+    public void WhenIRun(string commandLine) => Run(commandLine);
+
+    // A title has spaces, which a command line split into words cannot carry.
+    [When("I run {string} with the title {string}")]
+    public void WhenIRunWithTheTitle(string commandLine, string title) => Run(commandLine, "--title", title);
+
+    private void Run(string commandLine, params string[] more)
     {
-        var words = commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string[] words = [.. repo.Expand(commandLine).Split(' ', StringSplitOptions.RemoveEmptyEntries), .. more];
         Assert.AreEqual("oxbow", words[0]);
 
         using var output = new StringWriter();
@@ -48,6 +55,30 @@ public sealed class CliSteps
 
     [Then("the output contains {string}")]
     public void ThenTheOutputContains(string text) => Assert.Contains(text, _output);
+
+    [Then("the output is the line {string}")]
+    public void ThenTheOutputIsTheLine(string line) => Assert.AreEqual(line, _output.TrimEnd('\r', '\n'));
+
+    [Then("the output does not contain {string}")]
+    public void ThenTheOutputDoesNotContain(string text) => Assert.DoesNotContain(text, _output);
+
+    [Then("the JSON output has {string} equal to {string}")]
+    public void ThenTheJsonOutputHas(string path, string expected)
+    {
+        using var document = JsonDocument.Parse(_output);
+        var element = document.RootElement;
+        foreach (var step in path.Split('.'))
+        {
+            var bracket = step.IndexOf('[', StringComparison.Ordinal);
+            element = element.GetProperty(bracket < 0 ? step : step[..bracket]);
+            if (bracket >= 0)
+            {
+                element = element[int.Parse(step[(bracket + 1)..^1], System.Globalization.CultureInfo.InvariantCulture)];
+            }
+        }
+
+        Assert.AreEqual(expected, element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText(), _output);
+    }
 
     [Then("the error output contains {string}")]
     public void ThenTheErrorOutputContains(string text) => Assert.Contains(text, Plain(_error));

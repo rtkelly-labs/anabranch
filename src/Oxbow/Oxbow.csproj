@@ -10,8 +10,6 @@
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <!-- Until the commands move to DotMake.CommandLine, the next change. -->
-    <NoWarn>$(NoWarn);RS0030</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,7 +18,7 @@
 
   <ItemGroup>
     <PackageReference Include="Spectre.Console" />
-    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="DotMake.CommandLine" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,5 +27,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Oxbow.Tests" />
+    <InternalsVisibleTo Include="Oxbow.Dogfood.Tests" />
+    <InternalsVisibleTo Include="Oxbow.Simulation.Tests" />
   </ItemGroup>
 </Project>

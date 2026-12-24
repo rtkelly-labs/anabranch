@@ -1,13 +1,17 @@
+// Cli is the one hand-written file that touches System.CommandLine: it parses, reports parse errors in Oxbow's
+// form, and prints this assembly's version. The commands are DotMake declarations in Commands/.
+#pragma warning disable RS0030
 using System.CommandLine;
-using System.CommandLine.Help;
 using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
 using System.Reflection;
+using DotMake.CommandLine;
+using Oxbow.Commands;
 using Spectre.Console;
 
 namespace Oxbow;
 
-/// <summary>The <c>oxbow</c> command line. <c>--version</c> is its only command so far.</summary>
+/// <summary>The <c>oxbow</c> command line: the <see cref="OxbowCommand"/> tree, parsed and run.</summary>
 internal static class Cli
 {
     /// <summary>The version printed by <c>oxbow --version</c>: the informational version of this assembly.</summary>
@@ -18,21 +22,39 @@ internal static class Cli
     private const string PlainOption = "--plain";
     private const string RichOption = "--rich";
 
-    public static RootCommand Create()
+    public static int Run(string[] args, TextWriter output, TextWriter error, Terminal terminal)
     {
-        var root = new RootCommand("Keep a fork as upstream plus a stack of recorded changes.")
+        var result = Create(terminal).Parse(args);
+        if (result.Errors.Count == 0)
         {
-            new Option<bool>(PlainOption)
-            {
-                Description = "Plain output, for agents and scripts. The default under an agent, in CI or in a pipe.",
-                Recursive = true,
-            },
-            new Option<bool>(RichOption)
-            {
-                Description = "Styled output, even where plain output is the default.",
-                Recursive = true,
-            },
-        };
+            return result.Invoke(new InvocationConfiguration { Output = output, Error = error });
+        }
+
+        var plain = result.GetValue<bool>(PlainOption);
+        var rich = result.GetValue<bool>(RichOption);
+        var console = Output.Console(error, Output.Choose(plain, rich, terminal.Environment, terminal.ErrorRedirected));
+        return UsageError(console, result.Errors.Select(problem => problem.Message));
+    }
+
+    /// <summary>Writes each problem and where to find the usage, and returns the exit code for a usage error.</summary>
+    public static int UsageError(IAnsiConsole console, IEnumerable<string> problems)
+    {
+        foreach (var problem in problems)
+        {
+            console.MarkupLineInterpolated($"[red]error:[/] {problem}");
+        }
+
+        console.MarkupLine("Run [bold]oxbow --help[/] for usage.");
+        return 1;
+    }
+
+    private static RootCommand Create(Terminal terminal)
+    {
+        var context = new CliBindingContext();
+        CliCommandBuilder.Get<OxbowCommand>().BuildWithHierarchy(context, out var root);
+
+        // DotMake makes the root with its parameterless constructor; this one runs in the terminal given.
+        context.CreatorMap[typeof(OxbowCommand)] = () => new OxbowCommand(terminal);
 
         // The default reads the entry assembly, which is the test host under test; print this assembly's version.
         var version = root.Options.OfType<VersionOption>().Single();
@@ -56,29 +78,7 @@ internal static class Cli
             }
         });
 
-        // With no command, show the help rather than an error.
-        root.SetAction(result => new HelpAction().Invoke(result));
         return root;
-    }
-
-    public static int Run(string[] args, TextWriter output, TextWriter error, Terminal terminal)
-    {
-        var result = Create().Parse(args);
-        if (result.Errors.Count == 0)
-        {
-            return result.Invoke(new InvocationConfiguration { Output = output, Error = error });
-        }
-
-        var plain = result.GetValue<bool>(PlainOption);
-        var rich = result.GetValue<bool>(RichOption);
-        var console = Output.Console(error, Output.Choose(plain, rich, terminal.Environment, terminal.ErrorRedirected));
-        foreach (var problem in result.Errors)
-        {
-            console.MarkupLineInterpolated($"[red]error:[/] {problem.Message}");
-        }
-
-        console.MarkupLine("Run [bold]oxbow --help[/] for usage.");
-        return 1;
     }
 
     private sealed class PrintVersionAction : SynchronousCommandLineAction
