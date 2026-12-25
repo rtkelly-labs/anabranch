@@ -1,0 +1,29 @@
+{
+  "name": "lake-parquet",
+  "url": "https://github.com/rtkelly-labs/Lake.Parquet.git",
+  "prefix": "lake",
+  "base": "658e1cafebdd1d80d6833c40b0f387d0769898c8",
+  "merge": ["eng/lake/strip-members.json=keyed-lines:values=sha256"],
+  "numbered": {
+    "head": "085e687ac952d27844c57451ec5070ff6c808b85",
+    "fromDir": "docs/changes",
+    "changes": 87,
+    "fixups": 37
+  },
+  "stack": {
+    "head": "617283537a7eed0439708e52d00335f0ba5cb3c9",
+    "changes": 89,
+    "codeChanges": 62,
+    "probe": {
+      "change": "writer_double_dispose",
+      "tests": "src/Parquet.Test",
+      "file": "src/Parquet/ParquetWriter.cs",
+      "text": "_footerWritten"
+    },
+    "proof": {
+      "change": "writer_double_dispose",
+      "tests": "src/Parquet.Test",
+      "command": ["dotnet", "test", "src/Parquet.Test/Parquet.Test.csproj", "--configuration", "Release"]
+    }
+  }
+}

@@ -74,6 +74,8 @@ name = "fork_identity"
 apply = "regenerate"
 ```
 
+Proposed: how particular files merge, declared under `[[merge]]`, as [folding.md](folding.md#where-rules-live) shows.
+
 Packs are declared under `[packs]`, as [recipes.md](recipes.md#strategy-packs) shows.
 
 `oxbow.toml` is read by a TOML library maintained with Oxbow: a source generator binds the file to typed

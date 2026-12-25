@@ -1,0 +1,21 @@
+{
+  "stryker-config": {
+    "solution": "../Oxbow.slnx",
+    "project": "Oxbow.Core.csproj",
+    "test-projects": ["../tests/Oxbow.Core.Tests/Oxbow.Core.Tests.csproj"],
+    "test-runner": "mtp",
+    "configuration": "Release",
+    "mutation-level": "Standard",
+    "mutate": [
+      "**/Records/**/*.cs",
+      "**/Stack/**/*.cs",
+      "**/Ordering/**/*.cs",
+      "**/Merging/**/*.cs",
+      "**/Adoption/**/*.cs",
+      "**/Folding/FoldPlan.cs",
+      "!**/Adoption/RecordAdoption.cs"
+    ],
+    "reporters": ["html", "json", "progress", "cleartext"],
+    "thresholds": { "high": 85, "low": 70, "break": 0 }
+  }
+}
