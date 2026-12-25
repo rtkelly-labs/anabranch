@@ -12,10 +12,12 @@ internal enum OutputStyle
 /// <summary>Where the command is running: its environment, and whether each stream is redirected.</summary>
 internal sealed record Terminal(Func<string, string?> Environment, bool OutputRedirected, bool ErrorRedirected)
 {
+#pragma warning disable RS0030 // The composition root asks the real console whether it is redirected.
     public static Terminal Current { get; } = new(
         System.Environment.GetEnvironmentVariable,
         Console.IsOutputRedirected,
         Console.IsErrorRedirected);
+#pragma warning restore RS0030
 }
 
 /// <summary>Chooses the output style and creates the consoles that write in it (decision 23).</summary>
@@ -50,7 +52,31 @@ internal static class Output
         return quiet ? OutputStyle.Plain : OutputStyle.Rich;
     }
 
-    public static IAnsiConsole Console(TextWriter writer, OutputStyle style) =>
+    // Plain output is read by agents and scripts, so a line is never wrapped. Spectre wraps at the console's width,
+    // which is 80 for a writer that is not a terminal.
+    private const int Unwrapped = short.MaxValue;
+
+    private const int Unmeasured = 80;
+
+    public static IAnsiConsole Console(TextWriter writer, OutputStyle style)
+    {
+        var console = Create(writer, style);
+        if (style == OutputStyle.Plain)
+        {
+            console.Profile.Width = Unwrapped;
+        }
+        else if (console.Profile.Width <= 0)
+        {
+            // With no terminal to measure (TERM=linux and a redirected stream), the width is -1 and Spectre
+            // would write nothing at all.
+            console.Profile.Width = Unmeasured;
+        }
+
+        return console;
+    }
+
+#pragma warning disable RS0030 // Output is where consoles are made; Create writes to the writer given, not the real console.
+    private static IAnsiConsole Create(TextWriter writer, OutputStyle style) =>
         AnsiConsole.Create(new AnsiConsoleSettings
         {
             Ansi = style == OutputStyle.Plain ? AnsiSupport.No : AnsiSupport.Yes,
@@ -61,6 +87,7 @@ internal static class Output
             // Spectre's CI enrichers turn ANSI back on under GitHub Actions and others; Choose has decided already.
             Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
         });
+#pragma warning restore RS0030
 
     private static bool IsSet(string? value) =>
         !string.IsNullOrEmpty(value)
