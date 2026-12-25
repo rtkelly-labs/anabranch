@@ -1,0 +1,19 @@
+is_global = true
+
+# Analyzer severities for every project. Directory.Build.props reads this file and no other .globalconfig.
+# AnalysisLevel is latest-all; each rule turned down here says why.
+
+# Policy: rules Oxbow does not follow.
+
+# Nullable reference types are on everywhere, so a null argument is already a compile-time warning.
+dotnet_diagnostic.CA1062.severity = none
+
+# Today's exceptions: rules Oxbow follows, with the code that breaks them still to fix. Delete each line in the
+# pull request that fixes the last violation.
+
+# OxbowException and GitException lack the standard constructors.
+dotnet_diagnostic.CA1032.severity = none
+
+# DotMake's source generator writes the System.CommandLine construction that BannedSymbols.txt keeps out of
+# hand-written code. Only what people write is governed.
+dotnet_banned_api_analyzer.exclude_generated_code = true

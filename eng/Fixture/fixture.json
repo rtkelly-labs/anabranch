@@ -1,0 +1,235 @@
+{
+  "branches": [
+    {
+      "name": "fixture/upstream",
+      "commit": "ee1f1ef704b77ade6e90a07f8410877971393eac",
+      "about": "Upstream's project, Tally: four commits by its author. Every stack sits on it.",
+      "check": null,
+      "findings": [],
+      "fold": null,
+      "order": null
+    },
+    {
+      "name": "fixture/upstream-next",
+      "commit": "abaa4693c121c39eacd729069aa14a8a67e35e22",
+      "about": "Upstream two commits later. Oxbow keeps a stack on its base: a fold onto this is refused.",
+      "check": null,
+      "findings": [],
+      "fold": null,
+      "order": null
+    },
+    {
+      "name": "fixture/stack",
+      "commit": "289a65a8eb6338c42ca3e9e9e038526f0a43c60e",
+      "about": "The fork as Oxbow keeps it: eight recorded changes in the derived order, nothing waiting.",
+      "check": 0,
+      "findings": [],
+      "fold": 0,
+      "order": 0
+    },
+    {
+      "name": "fixture/pending",
+      "commit": "7090ce0922d8f47e71c817cd22554b75ba85771d",
+      "about": "The stack with three fixes still waiting as fixups, one of them to the manifest, as pull requests left them.",
+      "check": 0,
+      "findings": [
+        "fixup-pending"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/untidy",
+      "commit": "5b01123615db7296ad258a9cd0a35c8ff7172637",
+      "about": "The pending stack with two changes merged ahead of their place: fold it, then order it, and it is the stack.",
+      "check": 1,
+      "findings": [
+        "fixup-pending",
+        "out-of-order"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/numbered",
+      "commit": "1561a77f1e721996060d83e9eea260deb0924402",
+      "about": "The stack as a numbered tool kept it: fork(NNNN) subjects, records under docs/changes, three fixups waiting.",
+      "check": 1,
+      "findings": [
+        "not-a-change"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/merge-commit",
+      "commit": "820096194ec0948ec462fd38fa8bdc11039351f7",
+      "about": "A side branch merged into the stack.",
+      "check": 1,
+      "findings": [
+        "fixup-pending",
+        "merge-commit"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/not-a-change",
+      "commit": "3a7ac3462daa0fb79bc205d97722efea9cb9bdec",
+      "about": "A commit whose subject names no change.",
+      "check": 1,
+      "findings": [
+        "not-a-change"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/fixup-orphan",
+      "commit": "72fabcdcf3cae9c9c1c9a352793cddb5933c41b0",
+      "about": "A fixup of a change the stack does not have.",
+      "check": 1,
+      "findings": [
+        "fixup-orphan"
+      ],
+      "fold": 1,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/no-record",
+      "commit": "86ea679212689d8b6ac6272cdf2710c59a48bce9",
+      "about": "A change committed without its record.",
+      "check": 1,
+      "findings": [
+        "no-record"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/record-invalid",
+      "commit": "7edcb7f7c3432880dfd61f5e923af723bf5753dc",
+      "about": "A change whose record has a status that does not exist.",
+      "check": 1,
+      "findings": [
+        "record-invalid"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/record-name",
+      "commit": "fd09e86aa62aeec71617efed18f6d8daaffa868a",
+      "about": "A change whose record names another slug than its file does.",
+      "check": 1,
+      "findings": [
+        "no-commit",
+        "no-record",
+        "record-name"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/duplicate-change",
+      "commit": "c418d3ef56b7d97329a64ffebc8032fb2f65ae10",
+      "about": "Two commits for one change.",
+      "check": 1,
+      "findings": [
+        "duplicate-change"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/record-not-in-commit",
+      "commit": "884afb3f53f3d3bbf6b9f56c661252acbe1a2d1a",
+      "about": "A change whose record arrived in an earlier commit, not its own.",
+      "check": 1,
+      "findings": [
+        "fixup-pending",
+        "record-not-in-commit"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/no-commit",
+      "commit": "1bc22224fb58e959369682b855d439e8b3a225f4",
+      "about": "A record for a change that has no commit.",
+      "check": 1,
+      "findings": [
+        "fixup-pending",
+        "no-commit"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/unknown-dependency",
+      "commit": "ff3adad31616f94308b385014b315159f0642b8f",
+      "about": "A change that depends on a slug the stack does not have.",
+      "check": 1,
+      "findings": [
+        "unknown-dependency"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/dependency-cycle",
+      "commit": "c2ccbd392c3ac7b80d1780b4a19637930a14dc43",
+      "about": "Two changes that depend on each other.",
+      "check": 1,
+      "findings": [
+        "dependency-cycle"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/broken/out-of-order",
+      "commit": "2fe87ec9a7d11290465b765d184734a0fff1c5eb",
+      "about": "Two changes committed against the derived order, which can be put right.",
+      "check": 1,
+      "findings": [
+        "out-of-order"
+      ],
+      "fold": 0,
+      "order": 0
+    },
+    {
+      "name": "fixture/broken/addition-touches-upstream",
+      "commit": "f02896acb0f1e4fed86ea4e4bc3d15f4b2864d76",
+      "about": "An addition that edits one of upstream's files.",
+      "check": 1,
+      "findings": [
+        "addition-touches-upstream"
+      ],
+      "fold": 0,
+      "order": 1
+    },
+    {
+      "name": "fixture/stops/fold",
+      "commit": "b40fcf1aa2aed7355f23b81f1817eec9563ddce5",
+      "about": "A fixup to a line the next change's line sits beside: the fold stops on the conflict.",
+      "check": 0,
+      "findings": [
+        "fixup-pending"
+      ],
+      "fold": 3,
+      "order": 1
+    },
+    {
+      "name": "fixture/stops/order",
+      "commit": "383fa914749d7821d2442a01c8027a26f8b5b125",
+      "about": "Two changes to the same lines whose records name no dependency: the order stops on the conflict.",
+      "check": 1,
+      "findings": [
+        "out-of-order"
+      ],
+      "fold": 0,
+      "order": 3
+    }
+  ]
+}

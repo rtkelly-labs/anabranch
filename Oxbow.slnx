@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/eng/">
     <Project Path="eng/DocsCheck/DocsCheck.csproj" />
+    <Project Path="eng/Fixture/Fixture.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Oxbow.Core/Oxbow.Core.csproj" />

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Builds the fixture project: the fixture/* branches every test lane starts from. See FixtureProject. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Oxbow.Fixture</RootNamespace>
+    <AssemblyName>Oxbow.Fixture</AssemblyName>
+    <!-- The test projects build on these types. -->
+    <NoWarn>$(NoWarn);CA1515</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Oxbow.Core/Oxbow.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="fixture.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
